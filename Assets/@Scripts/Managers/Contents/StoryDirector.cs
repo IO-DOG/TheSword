@@ -81,7 +81,7 @@ public sealed class StoryScene
 public class StoryDirector : MonoBehaviour
 {
     /// <summary>새벽 결말(dawn)의 문턱 레벨 (바이블 6.1). 봇이 몬스터를 다 잡는 길로 100층 보스를 잡은 직후의
-    /// 레벨 L 에서 T = L - 3 으로 정한다. 봇 실측 전의 잠정값이다.</summary>
+    /// 레벨 L 에서 T = L - 3 으로 정한다. 봇 완주 실측(L = 112)으로 정한 값이다 — 몬스터 표를 바꿔 끝 레벨이 달라지면 다시 잰다.</summary>
     public const int DawnLevel = 109;
 
     /// <summary>한 번이라도 결말을 봤다 (PlayerPrefs, 1). 새 게임으로 지워지지 않는다.</summary>
