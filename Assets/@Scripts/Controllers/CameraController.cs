@@ -22,8 +22,25 @@ public class CameraController : MonoBehaviour
     public SpriteRenderer _bg;
 
     // 픽셀 퍼펙트 카메라 해상도
-    int[] _resolutionX = { 960, 640, 384, 320 };
-    int[] _resolutionY = { 540, 360, 256, 80 };
+    static readonly int[] _resolutionX = { 960, 640, 384, 320 };
+    static readonly int[] _resolutionY = { 540, 360, 256, 80 };
+
+    /// <summary>그 줌 단계에서 픽셀 퍼펙트 카메라가 고르는 정수 배율 — 화면 크기를 기준 해상도로 나눠 내린 것 중 작은 쪽.</summary>
+    public static int ZoomScale(int index, int width, int height)
+        => Mathf.Max(1, Mathf.Min(width / _resolutionX[index], height / _resolutionY[index]));
+
+    /// <summary>
+    /// 휠 한 칸에 갈 줌 단계 — 배율이 실제로 바뀌는 다음 단계다(없으면 제자리). 1280x720 창은 둘째·셋째 단계가 같은 2배라
+    /// 휠 한 칸이 헛돌았다(11-29 — 720/256 = 2.8 이 2 로 내려간다. 설정이 내놓는 가장 작은 창이 그 크기다).
+    /// ponytail: 기준 해상도 표는 그대로 둔다 — 256 을 240 으로 낮추면 720p 가 3배가 되지만 1440p·4K 의 연출 줌(셋째 단계)도 한 배씩 가까워진다.
+    /// </summary>
+    public static int NextZoom(int from, int dir, int width, int height)
+    {
+        for (int i = from + dir; 0 <= i && i < _resolutionX.Length; i += dir)
+            if (ZoomScale(i, width, height) != ZoomScale(from, width, height))
+                return i;
+        return from;
+    }
 
     //float _angle = 60f; // 원하는 x축 회전 각도
     [HideInInspector]
@@ -116,10 +133,8 @@ public class CameraController : MonoBehaviour
             // 패드는 오른쪽 스틱 위아래가 휠 한 칸씩이다(쥐고 있으면 되풀이).
             float scroll = Input.GetAxis("Mouse ScrollWheel") * _scrollSpeed * Time.deltaTime + GameKeys.Zoom;
 
-            if (scroll > 0 && Managers.Game.ResolutionIdx < _resolutionX.Length - 1)
-                Managers.Game.ResolutionIdx++;
-            else if (scroll < 0 && 0 < Managers.Game.ResolutionIdx)
-                Managers.Game.ResolutionIdx--;
+            if (scroll != 0)
+                Managers.Game.ResolutionIdx = NextZoom(Managers.Game.ResolutionIdx, scroll > 0 ? 1 : -1, Screen.width, Screen.height);
 
             SetResolution(Managers.Game.ResolutionIdx);
         }

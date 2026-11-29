@@ -149,6 +149,12 @@ public static class FastChecks
                 Errors.Add($"StoryUI.Log 가 최근 80줄을 지키지 않는다 ({StoryUI.Log.Count}줄)");
         }
         sb.AppendLine("  이야기 화면: 자동 넘김 시간·지난 대사 기록 확인");
+
+        // 줌 한 칸은 배율이 바뀌는 단계로 간다 — 1280x720 은 둘째·셋째 단계가 같은 2배다(1·2·2·4). 1080p 는 넷이 다 달라 한 칸씩.
+        if (CameraController.NextZoom(1, 1, 1280, 720) != 3 || CameraController.NextZoom(2, -1, 1280, 720) != 0
+            || CameraController.NextZoom(1, 1, 1920, 1080) != 2 || CameraController.NextZoom(2, -1, 1920, 1080) != 1
+            || CameraController.NextZoom(3, 1, 1920, 1080) != 3 || CameraController.NextZoom(0, -1, 1920, 1080) != 0)
+            Errors.Add("CameraController.NextZoom 이 배율이 바뀌는 다음 줌 단계를 주지 않는다");
     }
 
     /// <summary>
