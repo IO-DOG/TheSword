@@ -44,7 +44,7 @@ public class UI_CItemInfo : UI_Base
         set
         {
             _position = value;
-            CodeUI.PlaceBeside(GetComponentsInChildren<UnityEngine.UI.Image>()[0].rectTransform, value, 80f);
+            CodeUI.PlaceBeside(GetComponentsInChildren<UnityEngine.UI.Image>()[0].rectTransform, value, 80f, UI_GameScene.PadKeepX(value.x));
         }
     }
 

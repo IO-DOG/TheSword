@@ -466,6 +466,20 @@ public class UI_GameScene : UI_Scene
         return collider != null;
     }
 
+    /// <summary>패드로 가리킬 때 툴팁이 함께 비켜야 하는 주인공까지의 가로 거리(화면 픽셀, 왼쪽이 음수). fromCenterX 는 가리키는 자리(화면 가운데에서).
+    /// 마우스면 0 이다 — 창은 커서 옆에 뜨고 주인공이 어디 있든 상관없다. 걷는 중이면 몸이 지금 있는 자리로 잰다(_cellPos 는 이미 다음 칸이다).
+    /// 카메라가 따라오면 몸은 화면의 그 자리에 남는다.</summary>
+    public static float PadKeepX(float fromCenterX)
+    {
+        if (GameKeys.UsingPad == false)
+            return 0f;
+        Camera cam = Camera.main;
+        PlayerController player = Managers.Game.Player;
+        if (cam == null || player == null)
+            return 0f;
+        return cam.WorldToScreenPoint(player.transform.position).x - Screen.width / 2 - fromCenterX;
+    }
+
     // 소비 아이템 콜라이더는 제 칸보다 북쪽으로 0.096 밀려 있어(PlayerController.InNextCell 과 같은 까닭) 남쪽 옆 칸을 보면 그 아래 칸의
     // 물약이 걸렸다 — 몬스터를 옆에서 봐도 그 밑 물약 설명이 떴다. 소비 아이템은 뿌리가 그 칸에 있을 때만 가리킨다.
     static bool RootInCell(Collider c, Vector3 cell)

@@ -133,8 +133,9 @@ public static class CodeUI
     /// 아래로는 HUD 의 능력치 줄(레벨·공방체와 그 위 "치명까지" 줄, 캔버스 64) 위에서 멈춘다 — 화면 아래쪽 몬스터를 짚으면
     /// 창의 마지막 줄("공격 +k 이면 …")이 HUD 글자에 덮였다(2026-11-11).
     /// 작은 화면(덱 800p·720p)에서는 창을 도감처럼 키운다(PanelScale) — 설명·예측 글자가 8.9px 로 9px 선 아래였다(2026-11-12).
+    /// keepX 는 가리키는 자리에서 함께 비워 둘 것까지의 가로 거리(픽셀, 왼쪽이 음수) — 패드로 볼 때 옆 칸에 선 주인공이다(UI_GameScene.PadKeepX).
     /// </summary>
-    public static void PlaceBeside(RectTransform frame, Vector2 fromCenter, float gap)
+    public static void PlaceBeside(RectTransform frame, Vector2 fromCenter, float gap, float keepX = 0f)
     {
         const float Margin = 8f, HudStrip = 64f, PrefabScale = 2f;    // 정보 창 프리팹의 BGImage 가 2배다
         frame.localScale = Vector3.one * (PrefabScale * PanelScale(frame.rect.size * PrefabScale));
@@ -142,10 +143,22 @@ public static class CodeUI
         Vector2 half = new Vector2(Screen.width, Screen.height) / (2f * scale);
         Vector2 box = Vector2.Scale(frame.rect.size, frame.localScale) / 2f;
         Vector2 at = fromCenter / scale;
-        at.x += at.x >= 0f ? -(gap + box.x) : gap + box.x;
+        at.x = BesideX(at.x, gap, box.x, keepX / scale);
         at.x = Mathf.Clamp(at.x, -half.x + box.x + Margin, half.x - box.x - Margin);
         at.y = Mathf.Clamp(at.y, -half.y + box.y + Margin + HudStrip, half.y - box.y - Margin);
         frame.anchoredPosition = at;
+    }
+
+    /// <summary>
+    /// 옆에 세우는 창의 가운데 가로 자리(화면 가운데에서, 캔버스 단위). at 은 가리키는 자리, keep 은 함께 비워 둘 것까지의 거리(왼쪽이 음수)다.
+    /// 창은 화면 가운데 쪽으로 가고, 비워 둘 것이 그쪽에 있으면 그만큼 더 물러난다. 패드는 늘 옆 칸을 가리켜서, 동·서로 보면 창이
+    /// 주인공을 덮었다(11-29 — 덱에서 한 칸은 64px 인데 창과의 틈은 59px 라 창 끝이 주인공 가운데를 넘었다. 걸어 다가가면 몬스터 절반까지).
+    /// </summary>
+    public static float BesideX(float at, float gap, float halfBox, float keep)
+    {
+        bool left = at >= 0f;
+        float reach = gap + halfBox + Mathf.Max(0f, left ? -keep : keep);
+        return left ? at - reach : at + reach;
     }
 
     public static RectTransform Stretch(RectTransform rt)

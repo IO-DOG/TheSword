@@ -155,6 +155,12 @@ public static class FastChecks
             || CameraController.NextZoom(1, 1, 1920, 1080) != 2 || CameraController.NextZoom(2, -1, 1920, 1080) != 1
             || CameraController.NextZoom(3, 1, 1920, 1080) != 3 || CameraController.NextZoom(0, -1, 1920, 1080) != 0)
             Errors.Add("CameraController.NextZoom 이 배율이 바뀌는 다음 줌 단계를 주지 않는다");
+
+        // 패드 툴팁은 옆 칸의 주인공을 비킨다 — 덱(캔버스 0.74배)에서 동쪽 옆 칸(86)을 보면 주인공은 가운데(가리키는 자리에서 −86)다.
+        // 창(반 폭 276)의 오른쪽 끝이 주인공에서 틈(80)만큼 떨어져야 하고, 비킬 것이 없거나(마우스) 반대쪽이면 예전 자리 그대로다.
+        if (Mathf.Abs(CodeUI.BesideX(86f, 80f, 276f, -86f) + 276f - (-80f)) > 0.01f || Mathf.Abs(CodeUI.BesideX(-86f, 80f, 276f, 86f) - 276f - 80f) > 0.01f
+            || Mathf.Abs(CodeUI.BesideX(86f, 80f, 276f, 0f) - (86f - 356f)) > 0.01f || Mathf.Abs(CodeUI.BesideX(86f, 80f, 276f, 86f) - (86f - 356f)) > 0.01f)
+            Errors.Add("CodeUI.BesideX 가 옆 칸의 주인공을 비키지 않는다(패드 툴팁)");
     }
 
     /// <summary>
