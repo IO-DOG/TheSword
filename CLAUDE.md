@@ -182,7 +182,7 @@ Unity.exe -quit -batchmode -nographics -projectPath . -executeMethod GameBuild.W
   한 발짝도 못 나간다**. `TheSword_Data/StreamingAssets/aa` 에 번들이 있는지 본다.
 - `URP_COMPATIBILITY_MODE` 가 정의에 있어야 한다. URP 에셋이 호환 모드(렌더 그래프
   이전 경로)를 쓰는데 Unity 6.3 부터는 이 정의가 없으면 **빌드를 거부한다**.
-- 산출물 `Build/Windows/TheSword.exe` (약 221MB, 1.0.0). `Build/` 는 `.gitignore` 에 있다.
+- 산출물 `Build/Windows/TheSword.exe` (폴더째 약 227MB, 1.0.0 — 11-29 잼. 11-03 에는 221MB). `Build/` 는 `.gitignore` 에 있다.
   예전 536MB 의 대부분은 타이틀 파티클 96장(1920x1080 한 장씩)과 압축 없는 플레이어 데이터였다 —
   파티클은 최대 1024, 빌드는 LZ4HC. 안 쓰는 `Assets/Resources` 는 `Assets/_Legacy` 로 옮겼다(Resources 폴더
   안의 것은 참조가 없어도 전부 빌드에 들어간다). 실행 첫 로딩("Loaded All Assemblies")은 0.15초.
@@ -990,7 +990,7 @@ python Tools/rules_check.py      # 이 문서의 규칙 가운데 코드에서 �
 `rules_check` 는 키를 `GameKeys` 로 읽는지(치트 키는 `#if UNITY_EDITOR || DEVELOPMENT_BUILD` 안), 런타임 코드의 `UnityEditor` 가드,
 `Managers.Resource` 에 글자 그대로 준 키와 `ShowPopupUI<T>` 의 창이 PreLoad 어드레서블에 있는지, 데이터에서 온 키로 만든 것을 null 확인 없이
 쓰는지, 정적 값을 필드마다 `SubsystemRegistration` 에서 비우는지(남아도 되는 것은 `STATIC_KEEP` 에 까닭과 함께), 손수 만든 층 목록
-다섯 곳이 같은지를 본다. 글자로 재는 검사라 흐름은 못 본다 — 예외는 그 파일에 까닭과 함께 적는다.
+다섯 곳이 같은지, 이 문서에 적은 숫자 몇(몹·보스·탑의 법 손실 상수, 제단 문턱 범위, 카메라 위·서쪽 여유)이 원본 상수·표와 같은지(`check_doc_numbers`, 11-29 — 탑의 법 손실과 제단 문턱이 닷새 동안 옛 값으로 적혀 있었다. 그 문장을 고쳐 쓰면 패턴도 같이 고친다)를 본다. 글자로 재는 검사라 흐름은 못 본다 — 예외는 그 파일에 까닭과 함께 적는다.
 
 Unity 는 에디터가 새로고침할 때만 csproj 를 다시 쓰므로, 밖에서 추가한 스크립트는 `dotnet build` 에
 빠진다. `cscheck` 는 csproj 를 복사해 디스크의 파일 목록으로 바꾸고, 패키지는 `Library/ScriptAssemblies`
