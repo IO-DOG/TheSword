@@ -7,6 +7,7 @@
 문법을 읽지 않고 글자로 재는 검사라, 새 코드가 모양을 바꿔 빠져나갈 수는 있다 — 그래도 같은 사고가
 같은 모양으로 다시 나는 것은 막는다.
 """
+import json
 import os
 import re
 import sys
@@ -374,6 +375,46 @@ def check_hand_authored():
             fail(rel, 1, f"손수 만든 층 목록 {sorted(got or [])} 이 MapBuilder.HandAuthored {sorted(want or [])} 와 다르다")
 
 
+def check_doc_numbers():
+    """CLAUDE.md 에 적은 숫자 가운데 원본이 상수 한 줄(또는 표의 한 열)인 것. 상수를 바꾸고 문서를 안 고치면 여기서 걸린다 —
+    탑의 법 손실(0.108·0.104 → 0.104·0.100)과 제단 문턱 범위가 닷새 동안 옛 값으로 적혀 있었다(11-29).
+    문서의 그 문장을 고쳐 쓰면 아래 패턴도 같이 고친다(못 찾으면 실패한다)."""
+    doc = read(os.path.join(ROOT, "CLAUDE.md"))
+    gen = read(os.path.join(ROOT, "Tools", "generate_content.py"))
+    cam = read(os.path.join(SCRIPTS, "Controllers", "CameraController.cs"))
+    with open(os.path.join(ROOT, "Assets", "@Resources", "Data", "JsonData", "StageInfoData.json"), encoding="utf-8") as f:
+        stage = json.load(f)["stageInfos"]
+
+    def numbers(text):
+        return [float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)]
+
+    def const(src, name):
+        m = re.search(r"^\s*(?:const float )?" + name + r"\s*=\s*([^#/\n;]*)", src, re.M)
+        return numbers(m.group(1)) if m else None
+
+    def said(pattern):      # (숫자들, 그 문장의 줄) — 못 찾으면 (None, 1)
+        m = re.search(pattern, doc)
+        return (numbers(m.group(1)), doc.count("\n", 0, m.start()) + 1) if m else (None, 1)
+
+    def span(field):
+        values = [row[field] for row in stage if row.get(field)]
+        return [float(min(values)), float(max(values))] if values else None
+
+    tower = const(gen, "TOWER_MOB_HP_LOSS")
+    for name, (told, line), real in (
+            ("MOB_HP_LOSS", said(r"`MOB_HP_LOSS` 챕터별 ([\d./]+)"), const(gen, "MOB_HP_LOSS")),
+            ("BOSS_HP_LOSS", said(r"`BOSS_HP_LOSS` ([\d.]+\d)"), const(gen, "BOSS_HP_LOSS")),
+            # 문서는 "도입 a · 나머지 b" — 상수는 챕터 다섯(도입 하나 + 같은 값 넷)
+            ("TOWER_MOB_HP_LOSS", said(r"`TOWER_MOB_HP_LOSS`\(챕터별 — 지금 도입 ([\d.]+ ·\s+나머지 [\d.]+\d)"),
+             tower and [tower[0]] + sorted(set(tower[1:]))),
+            ("AltarReserve", said(r"`AltarReserve` 일반 (\d+~\d+)%"), span("AltarReserve")),
+            ("AltarReserveTower", said(r"`AltarReserveTower` (\d+~\d+)%"), span("AltarReserveTower")),
+            ("TopHeadroom", said(r"카메라 범위 위끝에 여유 ([\d.]+\d)"), const(cam, "TopHeadroom")),
+            ("WestHeadroom", said(r"카메라 범위 서쪽에도 여유 ([\d.]+\d)"), const(cam, "WestHeadroom"))):
+        if not told or not real or told != real:
+            fail("CLAUDE.md", line, f"{name}: 문서에 적힌 값 {told} 이 원본 {real} 과 다르다(또는 그 문장·상수를 못 찾았다)")
+
+
 # ---------------------------------------------------------------- 자기 검사
 
 def _self_test():
@@ -407,6 +448,7 @@ def main():
         check_statics(rel, code)
         check_define_constants(rel, code)
     check_hand_authored()
+    check_doc_numbers()
 
     print(f"rules_check: C# {count}개, PreLoad 주소 {len(keys)}개")
     for e in errors:
