@@ -18,7 +18,7 @@ DOTween Pro 도 2026-11-05 에 뺐다 — Pro 컴포넌트(`DOTweenAnimation`·`
 **키 이름이 든 안내는 `PromptText.Set(text, id)`(한 번 띄우고 마는 글은 `PromptText.Get`)로 띄운다** — 마지막에 쓴 장치가 패드면 짝 문구(`Tools/ui_text_parts/pad.py` 의 `TWIN`)로
 바꾸고 장치가 바뀌면 다시 칠한다(Steam Deck Verified: 쓰지 않는 장치의 글리프 금지). 맵 툴팁은 패드면 주인공이 바라보는 옆 칸을 가리킨다(`UI_GameScene.Pointed`). 새 키 안내에 짝이 없으면 `validate_content` 가 멈춘다(프리팹에 박힌 글은 못 본다 — 인트로의 "ESC" 가 그랬다). 패드인 동안 커서·마우스 툴팁은 숨는다.
 장치 판정은 `GameKeys.UsingPad` — 패드 단추·축이면 패드, 키·마우스 단추·휠·"Mouse X/Y" 축으로 잰 실제 움직임이면 키보드(커서 좌표로 재면 창 크기만 바꿔도 넘어갔다).
-확인: `dotnet run --project Tools/gamekeys_check`.
+확인: `dotnet run --project Tools/gamekeys_check`. 패드 화면은 진짜 패드 없이도 에디터에서 본다 — 플레이 중에 `GameKeys._usingPad` 를 프레임마다 참으로 두고 `_deviceVersion` 을 올리면(리플렉션, 코루틴) 안내·툴팁이 패드 것으로 바뀐다. 11-29 에 덱 해상도로 열두 화면(타이틀·HUD·메뉴·설정·언어·도감·워프·가방·장부·지난 대사·규칙 고르기·전투)을 네 언어로 셌다: 보이는 글 1,631개에 키보드·마우스 낱말 0, 키 안내 넘침·줄어듦 0(로컬 `Build/Store/tools/pad_screens.py`). 단추가 실제로 먹는지는 이것으로 못 본다.
 패드 축 이름(`PadDPadX/Y`, `PadLT/RT`, `PadRStickY`)은 Input Manager 에 있어야 하고, 없으면 버튼만 돈다.
 
 커밋 메시지는 한국어 + `[ADD]`/`[FIX]` 태그 컨벤션.
