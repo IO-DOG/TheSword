@@ -101,6 +101,25 @@ for r in rows:
         for lang, column in LANGS.items():
             if column and tower[column] not in r["name_" + lang]:
                 fail(f"achievements.csv ACH_TOWER name_{lang} '{r['name_' + lang]}' 에 게임의 규칙 이름 '{tower[column]}' 이 없다")
+# 업적 글에 박힌 숫자 ↔ 해금 코드의 그 줄(상수와 그것을 쓰는 조건). 그 줄을 바꾸면 다섯 언어 설명과 아래 표를 같이 고친다
+# (11-30 — 스무 개를 손으로 대조해 다 맞았다). 글자로 찾는 검사라 다른 모양으로 고친 조건은 못 본다.
+hooks_cs = (ROOT / "Assets" / "@Scripts" / "Managers" / "Core" / "SteamHooks.cs").read_text(encoding="utf-8-sig")
+by_api = {r["api_name"]: r for r in rows}
+for pinned, api, said in (
+        (("const int NoSpillFloors = 5;", "if (run >= NoSpillFloors)"), "ACH_NO_SPILL",
+         {"koreana": "다섯 층", "english": "five floors", "schinese": "5层", "tchinese": "5層", "japanese": "5階"}),
+        (("hp <= LastBattle.MaxHp * 0.01f",), "ACH_SLIVER", dict.fromkeys(("koreana", "english", "schinese", "tchinese", "japanese"), "1%")),
+        (("ledger.Paid * 2 <= ledger.Par",), "ACH_DAWN_PAR",
+         {"koreana": "절반", "english": "half", "schinese": "一半", "tchinese": "一半", "japanese": "半分"}),
+        (("const int FloorsPerChapter = 20;", "if (floor % FloorsPerChapter != 0)"), "ACH_BOSS_BARE",
+         {"koreana": "20·40·60·80·100층", "english": "20F, 40F, 60F, 80F or 100F", "schinese": "第20、40、60、80或100层",
+          "tchinese": "第20、40、60、80或100層", "japanese": "20・40・60・80・100階"})):
+    for snippet in pinned:
+        if snippet not in hooks_cs:
+            fail(f"SteamHooks.cs 에 '{snippet}' 가 없다 — {api} 의 조건이 바뀌었으면 achievements.csv 다섯 언어 설명과 check_steam.py 의 그 표를 같이 고친다")
+    for lang, phrase in said.items():
+        if api not in by_api or phrase not in by_api[api]["desc_" + lang]:
+            fail(f"achievements.csv {api} desc_{lang} 에 '{phrase}' 가 없다(해금 조건: {pinned[0]})")
 wired = {r["api_name"] for r in rows if r["wired"] == "yes"}
 if len(fails) == before:
     print("OK  achievements", len(rows), "rows,", len(wired), "wired")
