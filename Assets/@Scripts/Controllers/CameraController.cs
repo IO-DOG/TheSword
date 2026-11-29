@@ -145,6 +145,11 @@ public class CameraController : MonoBehaviour
 
     const float TopHeadroom = 0.24f;    // 생성 층 맨 윗줄 위로 남기는 자리(바닥 거리 — 화면에서 62px. 주인공 머리 위 체력바)
     const float BossHeadroom = 0.3f;    // 보스 그림 위로 남기는 자리(머리 위 예측 숫자·층 이름)
+    // 생성 층 서쪽으로 남기는 자리. 카메라가 맵 왼쪽 끝에 붙으면 맨 왼쪽 줄이 화면 왼쪽 열쇠 칸 바로 밑에 놓여, 그 줄의 몬스터·아이템이
+    // (옆 칸에 선 주인공까지) 열쇠 칸 뒤에 가렸다 — 예측 숫자만 떠 있고 누구와 싸우는지 안 보였다(11-29, 11·49층 몬스터 · 17·67층 물약).
+    // 열쇠 칸 오른쪽 끝까지 밀어내는 데 1080p 0.27, 덱 800p 0.31 이 든다(덱은 캔버스 0.74배에 줌은 2배라 가장 크다).
+    // ponytail: 기본 줌에 맞춘 값이다 — 줌을 가장 멀리(960x540) 당기면 열쇠 칸이 세 칸을 덮어 다시 걸친다. 걸리면 HUD 폭/줌으로 계산한다.
+    const float WestHeadroom = 0.36f;
 
     public void SetupCameraConfiner()
     {
@@ -192,7 +197,7 @@ public class CameraController : MonoBehaviour
         // 붙고 머리 위 체력바가 화면 밖이었다(5·13층은 입구가 그 줄이라 들어서자마자, 11-28). 체력바가 들어올 만큼만 북쪽으로 늘린다.
         // 손수 만든 1~4층은 도입부 연출에 맞춰져 있어 그대로 둔다(생성 층에도 바닥 그림 Decos/BG 가 있다 — 그것으로 가르면 안 된다).
         if (MapBuilder.IsHandAuthored(info.DungeonID) == false)
-            area.SetMinMax(area.min, area.max + Vector3.forward * TopHeadroom);
+            area.SetMinMax(area.min + Vector3.left * WestHeadroom, area.max + Vector3.forward * TopHeadroom);
 
         // 맵 윗변 가까이 선 챕터 보스는 그림 위쪽이 화면 밖으로 잘린다 — 20층 종뿔사슴은 셋째 줄에 서서 뿔·종이 잘리고
         // 얼굴이 화면 맨 윗줄(층 이름 밑)에 걸렸다(11-28 오너 "잘 안 보이고"·"얼굴이 안 보이는 거 같음", 그림의 위 36%).
