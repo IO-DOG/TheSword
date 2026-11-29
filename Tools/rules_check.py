@@ -388,8 +388,8 @@ def check_doc_numbers():
     def numbers(text):
         return [float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)]
 
-    def const(src, name):
-        m = re.search(r"^\s*(?:const float )?" + name + r"\s*=\s*([^#/\n;]*)", src, re.M)
+    def const(src, name):   # 줄 머리의 "NAME = …" (C# 은 앞에 public const int 같은 낱말이 온다). 주석의 숫자는 안 센다
+        m = re.search(r"^[ \t]*(?:\w+ )*" + name + r"\s*=\s*([^#/\n;]*)", src, re.M)
         return numbers(m.group(1)) if m else None
 
     def said(pattern):      # (숫자들, 그 문장의 줄) — 못 찾으면 (None, 1)
@@ -410,7 +410,17 @@ def check_doc_numbers():
             ("AltarReserve", said(r"`AltarReserve` 일반 (\d+~\d+)%"), span("AltarReserve")),
             ("AltarReserveTower", said(r"`AltarReserveTower` (\d+~\d+)%"), span("AltarReserveTower")),
             ("TopHeadroom", said(r"카메라 범위 위끝에 여유 ([\d.]+\d)"), const(cam, "TopHeadroom")),
-            ("WestHeadroom", said(r"카메라 범위 서쪽에도 여유 ([\d.]+\d)"), const(cam, "WestHeadroom"))):
+            ("WestHeadroom", said(r"카메라 범위 서쪽에도 여유 ([\d.]+\d)"), const(cam, "WestHeadroom")),
+            ("MONSTER_DEF_RATIO", said(r"설계 공격 x ([\d.]+\d) x"), const(gen, "MONSTER_DEF_RATIO")),
+            ("MONSTER_DEF_CAP", said(r"상한 ([\d.]+\d)\(`MONSTER_DEF_RATIO/CAP`\)"), const(gen, "MONSTER_DEF_CAP")),
+            ("FORK_LOSS", said(r"`FORK_LOSS`\(([\d.]+, 탑의 법 [\d.]+\d)\)"),
+             (const(gen, "FORK_LOSS") or []) + (const(gen, "TOWER_FORK_LOSS") or [])),
+            ("RUNE_HORIZON", said(r"주운 다음 (\d+)층\*\*\(`RUNE_HORIZON`\)"), const(gen, "RUNE_HORIZON")),
+            ("TOWER_MIN_WASTE", said(r"물약 (\d+)개를 버려도 완주\)"), const(gen, "TOWER_MIN_WASTE")),
+            ("GhostAlpha", said(r"보스를 알파 ([\d.]+\d) 로 비치게"),
+             const(read(os.path.join(SCRIPTS, "Utils", "BossSeeThrough.cs")), "GhostAlpha")),
+            ("DawnLevel", said(r"참 결말\(Lv (\d+)\)"),
+             const(read(os.path.join(SCRIPTS, "Managers", "Contents", "StoryDirector.cs")), "DawnLevel"))):
         if not told or not real or told != real:
             fail("CLAUDE.md", line, f"{name}: 문서에 적힌 값 {told} 이 원본 {real} 과 다르다(또는 그 문장·상수를 못 찾았다)")
 
