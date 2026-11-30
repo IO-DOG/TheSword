@@ -212,8 +212,11 @@ public static class SwordLedger
     {
         LedgerState l = State;
         EnterNewFloor(Managers.Game.PlayerData.CurStageid + 1);    // 올라갈 층은 없지만 이 층은 닫는다
+        // 같은 마무리에서 두 번 올 수 있다(100층 계단 → 결말 CoEnding). 두 번째는 아래에서 "이미 낸 판" 으로 돌아가는데,
+        // 표시를 먼저 지우면 방금 낸 판의 엔딩 카드에서 점수·기록 줄이 빠졌다(11-30 통독 리뷰) — 같은 판이면 그대로 둔다.
+        if (s_finished == null || s_finished.RunId != l.RunId)
+            FinishedRunScored = false;
         s_finished = l;
-        FinishedRunScored = false;
         int score = Score(l);
         // 봇의 완주 기록에 남긴다 — 사람 판이면 판 카드와 같은 값이다.
         Debug.Log($"[Ledger] 완주: 예언 {l.Foretold} 치름 {l.Paid} (제단 {l.AltarPaid}) 기준 {l.Par} 넘침 {l.Spill} " +
