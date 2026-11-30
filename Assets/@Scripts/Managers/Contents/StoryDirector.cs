@@ -1358,7 +1358,12 @@ public class StoryDirector : MonoBehaviour
         finally
         {
             // 엔딩 씬은 finally 에서 — 본문에서 예외가 나도(Safe 가 삼킨다) 100층에 HUD 없이 레터박스 아래 갇히지 않게.
-            // AbortAll(씬 전환·메뉴)은 Safe 가 반복을 버려 이 finally 가 돌지 않는다.
+            // AbortAll(메뉴·다시 시작)로 멈추면 이 finally 는 돌지 않는다 — 멈춘 반복자는 Dispose 되지 않는다(Safe 의 yield break·
+            // StopAllCoroutines 둘 다). 그 길은 Abort 가 레터박스·잠금을 걷는다.
+            // 씬이 바뀌어 막대·카메라는 사라지지만 이 도구는 남는다(DontDestroyOnLoad) — "내가 내렸다" 표시를 지운다.
+            // 남으면 다음 판의 첫 레터박스 장면이 이미 내린 줄 알고 막대를 안 내렸다(예외로 끝난 결말 뒤, 11-30 통독 리뷰).
+            _letterbox = false;
+            _offsetMoved = _exposureMoved = _bgmLowered = false;    // 카메라·곡도 씬과 함께 새로 선다 — 남으면 다음 판 첫 장면의 Restore 가 막 튼 곡의 페이드를 끊었다
             _endingRunning = false;
             Release();
             Managers.Scene.LoadScene(Define.Scene.EndingScene);
@@ -1377,7 +1382,12 @@ public class StoryDirector : MonoBehaviour
         finally
         {
             // 엔딩 씬은 finally 에서 — 본문에서 예외가 나도(Safe 가 삼킨다) 100층에 HUD 없이 레터박스 아래 갇히지 않게.
-            // AbortAll(씬 전환·메뉴)은 Safe 가 반복을 버려 이 finally 가 돌지 않는다.
+            // AbortAll(메뉴·다시 시작)로 멈추면 이 finally 는 돌지 않는다 — 멈춘 반복자는 Dispose 되지 않는다(Safe 의 yield break·
+            // StopAllCoroutines 둘 다). 그 길은 Abort 가 레터박스·잠금을 걷는다.
+            // 씬이 바뀌어 막대·카메라는 사라지지만 이 도구는 남는다(DontDestroyOnLoad) — "내가 내렸다" 표시를 지운다.
+            // 남으면 다음 판의 첫 레터박스 장면이 이미 내린 줄 알고 막대를 안 내렸다(예외로 끝난 결말 뒤, 11-30 통독 리뷰).
+            _letterbox = false;
+            _offsetMoved = _exposureMoved = _bgmLowered = false;    // 카메라·곡도 씬과 함께 새로 선다 — 남으면 다음 판 첫 장면의 Restore 가 막 튼 곡의 페이드를 끊었다
             _endingRunning = false;
             Release();
             Managers.Scene.LoadScene(Define.Scene.EndingScene);
