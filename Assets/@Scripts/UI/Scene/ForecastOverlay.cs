@@ -534,8 +534,10 @@ public class ForecastOverlay : MonoBehaviour
             if (mc != null && Stands(mc, -tile * 0.5f, tile * 0.5f, tile * 0.5f, Mathf.Max(tile * 1.5f, depth + tile * 0.5f)))
             {
                 // 옆 칸은 같은 줄부터 숫자가 그려지는 데까지 본다 — 바로 동쪽에 선 주인공의 머리 위에도 얹혔다(82층 "-185").
+                // 양옆이 다 찼으면 주인공이 없는 쪽으로 — 다른 몬스터·아이템 위는 읽히지만 주인공 몸은 가리지 않는다(60층: 서쪽에 몬스터, 북동쪽에 주인공).
                 bool left = Stands(mc, tile * 0.5f, tile * 1.5f, -tile * 0.5f, depth + tile * 0.5f)
-                            && Stands(mc, -tile * 1.5f, -tile * 0.5f, -tile * 0.5f, depth + tile * 0.5f) == false;
+                            && (Stands(mc, -tile * 1.5f, -tile * 0.5f, -tile * 0.5f, depth + tile * 0.5f) == false
+                                || (hero != null && In(hero.transform.position - mc.transform.position, tile * 0.5f, tile * 1.5f, -tile * 0.5f, depth + tile * 0.5f)));
                 float edge = cam.WorldToScreenPoint(mc.transform.position + label.Head + (left ? Vector3.left : Vector3.right) * label.Side).x;
                 float room = (label.Size.x * 0.5f + Gap) * scale;
                 // 화면 끝의 세로 통로면 밖으로 나간다 — 화면 안에 붙든다(제 몸에 조금 얹힌다).
