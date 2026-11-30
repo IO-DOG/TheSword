@@ -434,32 +434,44 @@ public class ForecastOverlay : MonoBehaviour
         return side > 0f ? side * Mathf.Abs(sr.transform.lossyScale.x) : Define.TILE_SIZE * 0.5f;
     }
 
-    /// <summary>바로 북쪽 칸에 살아 있는 다른 몬스터·주인공·아이템이 있는가. 몬스터는 걷지 않으니 칸 가운데끼리 잰다.</summary>
-    bool UnderAnother(MonsterController mc)
+    /// <summary>몬스터 자리에서 본 네모(동쪽으로 x0~x1, 북쪽으로 z0~z1, 월드) 안에 살아 있는 다른 몬스터·주인공·아이템이 서 있는가.
+    /// 몬스터는 걷지 않으니 칸 가운데끼리 잰다. 머리 위 숫자가 그것 위에 얹히는지 보는 데 쓴다 — 바로 북쪽의 몬스터 몸통에(43·87층),
+    /// 주인공 가슴에(41층 입구), 열쇠·물약과 그 표지에(60층) 얹혀 누구 값인지 안 읽혔다.</summary>
+    bool Stands(MonsterController mc, float x0, float x1, float z0, float z1)
     {
         Vector3 at = mc.transform.position;
-        // 주인공이 바로 북쪽 칸에 서 있어도 같다 — 숫자가 주인공 몸 위에 얹혔다(41층 입구: 들어서자마자 남쪽 몬스터의 "-41" 이 가슴에).
         PlayerController player = Managers.Game.Player;
-        if (player != null && JustNorth(player.transform.position - at))
+        if (player != null && In(player.transform.position - at, x0, x1, z0, z1))
             return true;
         for (int i = 0; i < _used; i++)
         {
             MonsterController other = _labels[i].Monster;
             if (other == null || other == mc || other.gameObject.activeInHierarchy == false)
                 continue;
-            if (JustNorth(other.transform.position - at))
+            if (In(other.transform.position - at, x0, x1, z0, z1))
                 return true;
         }
-        // 바로 북쪽 칸의 아이템도 같다 — 머리 위 숫자가 열쇠·물약과 그 표지를 덮었다(60층: 초록 열쇠 위의 "-64").
         foreach (ConsumableItem item in _items)
         {
-            if (item != null && item.gameObject.activeInHierarchy && JustNorth(item.transform.position - at))
+            if (item != null && item.gameObject.activeInHierarchy && In(item.transform.position - at, x0, x1, z0, z1))
                 return true;
         }
         return false;
     }
 
-    static bool JustNorth(Vector3 d) => Mathf.Abs(d.x) < Define.TILE_SIZE * 0.5f && Mathf.Abs(d.z - Define.TILE_SIZE) < Define.TILE_SIZE * 0.5f;
+    static bool In(Vector3 d, float x0, float x1, float z0, float z1) => d.x > x0 && d.x < x1 && d.z > z0 && d.z < z1;
+
+    /// <summary>
+    /// 그림 윗변(head, 월드)이 화면에서 겹쳐 보이는 바닥(높이 floorY)의 z — 카메라가 보는 방향으로 바닥까지 내린 점이다.
+    /// 머리 위 숫자는 그 바닥에 선 것 위에 얹힌다. 그림의 높이만으로 재면 모자란다: 큰 그림(날개 달린 놈)은 뿌리째 들려 세워져 있어
+    /// (MapBuilder 의 바닥에 앉히기 — 뿌리 y 가 1 가까이) 윗변이 두세 칸 북쪽에 그려진다. 바로 북쪽 한 칸만 보던 때는 두 칸 북쪽에 선
+    /// 주인공의 다리·얼굴에 숫자가 얹혔다(11-30 — 11층 "-31", 6·10층 "-14"·"-16").
+    /// </summary>
+    static float GroundZ(Camera cam, Vector3 head, float floorY)
+    {
+        Vector3 f = cam.transform.forward;
+        return f.y < -0.01f ? head.z + (floorY - head.y) / f.y * f.z : head.z;
+    }
 
     Label NewLabel()
     {
@@ -485,6 +497,8 @@ public class ForecastOverlay : MonoBehaviour
 
         float scale = _canvas.rootCanvas.scaleFactor;
         bool started = false;
+        PlayerController hero = Managers.Game.Player;
+        float floorY = hero != null ? hero.transform.position.y : 0f;     // 바닥 높이 — 주인공은 늘 바닥에 선다(몬스터 뿌리는 들려 있을 수 있다)
         _placing.Clear();
         for (int i = 0; i < _used; i++)
         {
@@ -512,14 +526,20 @@ public class ForecastOverlay : MonoBehaviour
                 started = true;
             }
 
-            // 바로 북쪽 칸에 다른 몬스터가 서 있으면 머리 위 숫자가 그놈 몸통에 얹혀 누구 값인지 읽히지 않았다
-            // (세로 통로에 줄 선 43·87층 — 그림이 한 칸 반 넘게 서 있어서다). 그때는 제 머리 오른쪽 옆에 세운다.
-            if (mc != null && UnderAnother(mc))
+            // 머리 위 숫자가 얹힐 자리(같은 줄 북쪽, 숫자가 그려지는 바닥까지)에 다른 몬스터·주인공·아이템이 서 있으면 누구 값인지 읽히지 않았다
+            // (세로 통로에 줄 선 43·87층). 그때는 제 머리 옆에 세운다 — 오른쪽에, 거기에도 누가 서 있고 왼쪽이 비었으면 왼쪽에
+            // (15층: 북쪽에 열쇠, 북동쪽 칸에 주인공 — 오른쪽으로 비킨 "-16" 이 주인공 몸에 얹혔다).
+            float tile = Define.TILE_SIZE;
+            float depth = mc != null ? Mathf.Max(0f, GroundZ(cam, mc.transform.position + label.Head, floorY) - mc.transform.position.z) : 0f;
+            if (mc != null && Stands(mc, -tile * 0.5f, tile * 0.5f, tile * 0.5f, Mathf.Max(tile * 1.5f, depth + tile * 0.5f)))
             {
-                // 화면 오른쪽 끝의 세로 통로면 밖으로 나간다 — 화면 안에 붙든다(제 몸에 조금 얹힌다).
-                label.Want.x = Mathf.Min(cam.WorldToScreenPoint(mc.transform.position + label.Head + Vector3.right * label.Side).x
-                                         + (label.Size.x * 0.5f + Gap) * scale,
-                                         Screen.width - (label.Size.x * 0.5f + Gap) * scale);
+                // 옆 칸은 같은 줄부터 숫자가 그려지는 데까지 본다 — 바로 동쪽에 선 주인공의 머리 위에도 얹혔다(82층 "-185").
+                bool left = Stands(mc, tile * 0.5f, tile * 1.5f, -tile * 0.5f, depth + tile * 0.5f)
+                            && Stands(mc, -tile * 1.5f, -tile * 0.5f, -tile * 0.5f, depth + tile * 0.5f) == false;
+                float edge = cam.WorldToScreenPoint(mc.transform.position + label.Head + (left ? Vector3.left : Vector3.right) * label.Side).x;
+                float room = (label.Size.x * 0.5f + Gap) * scale;
+                // 화면 끝의 세로 통로면 밖으로 나간다 — 화면 안에 붙든다(제 몸에 조금 얹힌다).
+                label.Want.x = left ? Mathf.Max(edge - room, room) : Mathf.Min(edge + room, Screen.width - room);
                 label.Want.y -= label.Size.y * scale;
             }
             else
