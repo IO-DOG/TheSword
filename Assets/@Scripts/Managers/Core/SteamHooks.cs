@@ -126,9 +126,9 @@ public static class SteamHooks
         if (GameEvents.IsAutoPlaying)
             return;
         CountNoSpill(stageId, firstVisit);
+        CheckContract();        // Steam 이 없어도 Records 에 적는다
         if (Active == false)
             return;
-        CheckContract();
         SetPresence(stageId);
         SyncRecords(Mathf.Max(Records.MaxFloor, stageId + 1));     // Records 가 이 층을 아직 안 적었을 수 있다
     }
@@ -137,9 +137,9 @@ public static class SteamHooks
     // FloorEntered 가 오지 않으니 여기서 층을 적는다. 같은 층이면 다시 쓰지 않는다(전투·아이템마다 온다).
     static void OnHudRefreshed()
     {
+        CheckContract();        // Steam 이 없어도 Records 에 적는다(이미 있으면 쓰지 않는다)
         if (Active == false)
             return;
-        CheckContract();
         int? stageId = Managers.Game?.PlayerData?.CurStageid;
         if (stageId.HasValue)
             SetPresence(stageId.Value);
@@ -230,11 +230,12 @@ public static class SteamHooks
     }
 
     // 계약(3층, DirectingManager.FinishContract)은 알리는 이벤트가 없다 — 뒤따르는 HUD·층·전투에서 본다.
-    // 계약한 세이브를 불러와도 여기서 풀린다.
+    // 계약한 세이브를 불러와도 여기서 풀린다. Records 에도 적는다(Earn — 이미 있으면 쓰지 않는다): Steam 없이·체험판에서 계약하고
+    // 그 세이브를 다시 열기 전에 새 게임을 하면 영영 안 풀렸다(12-01 통독 리뷰). 봇 판은 Records 가 적지 않는다.
     static void CheckContract()
     {
-        if (Active && Managers.Game?.PlayerData?.IsContractedSword == true)
-            Unlock("ACH_CONTRACT");
+        if (Managers.IsAlive && Managers.Game?.PlayerData?.IsContractedSword == true)    // 끄는 중에 매니저를 새로 만들지 않는다
+            Earn("ACH_CONTRACT");
     }
 
     /// <summary>
@@ -411,6 +412,13 @@ public static class SteamHooks
         PendingScore pending;
         try { pending = JsonUtility.FromJson<PendingScore>(saved); }
         catch (System.ArgumentException) { pending = null; }
+        // 표 이름은 적어 둘 때의 것이다 — 콘텐츠를 바꿔 _V 를 올리면(V5 → V6, 11-30) 옛 빌드가 남긴 점수가 다른 지도에서 낸 점수라
+        // 새 표에 섞이면 안 되고, 옛 표에 올라가도 아무도 안 본다. 지금 표 둘이 아니면 버린다.
+        if (pending != null && pending.Board != BoardNormal && pending.Board != BoardTower)
+        {
+            Debug.Log($"[Steam] 옛 순위표({pending.Board})의 점수 {pending.Score} 는 올리지 않는다 — 지금 표는 {BoardNormal}/{BoardTower}");
+            pending = null;
+        }
         if (pending == null || pending.Score <= 0 || string.IsNullOrEmpty(pending.Board) || pending.Details == null || pending.Details.Length == 0)
         {
             PlayerPrefs.DeleteKey(PendingKey);      // 읽을 수 없는 것은 버린다 — 씬마다 다시 읽지 않게
