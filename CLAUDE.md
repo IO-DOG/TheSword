@@ -236,7 +236,7 @@ Unity.exe -quit -batchmode -nographics -projectPath . -executeMethod GameBuild.W
   (`generate_content.STAR_GREAT`, `Tools/fun_sim.py` [7] 이 뽑는다). 한 쌍(70%·100%)이던 때는 스킬 안 쓰는 사람도 띠의 63% 가
   ★★★ 였다. 범례(ScriptData 472)는 그 띠의 문턱을 HP 로 보인다. 몬스터·물약·덤·스킬을 다시 맞추면 [7] 을 다시 돌려 표를 간다. 같은 창에 **제단**: `StageInfoData.Altar*` 로
   `generate_content.altar_sells` 와 **같은 식**(배정밀도, 같은 순서)으로 판다 — 내는 HP 는 내림. 기본 선택은 "지나간다",
-  봇은 0.3초 만에 지나간다. 마우스는 창이 뜨고 0.4초 뒤부터 받는다(계단을 두 번 누른 클릭이 사 버렸다).
+  봇은 0.3초 만에 지나간다. 제단이 없으면 2.5초 뒤 저절로 닫히는데, 창을 내렸거나·Steam 오버레이·다른 창이 위에 있는 동안은 그 시계를 세운다(12-01 — 알트탭한 사이에 닫혀 못 봤다. 입력은 막지 않는다). 마우스는 창이 뜨고 0.4초 뒤부터 받는다(계단을 두 번 누른 클릭이 사 버렸다).
 - **판 끝**: 100층 보스를 쓰러뜨리면 계단 없이 `StoryDirector.CoEnding` 이 바로 돌므로, 거기서 마지막 띠를 닫고
   `FinishRun` 이 점수 = round(1000·치름/기준)(낮을수록 좋다)를 **판(RunId)마다 한 번** `RunScored` 로 알린다(낸 판은 `Records.json` 의 `ScoredRuns` — 클라우드로 오가서 다른 기기에서 같은 판을 다시 끝내도 안 낸다)
   (`Records` 최고 점수·순위표·`ACH_DAWN_PAR`). 엔딩 씬이 판 카드를 보인다. 계단 쪽에도 같은 호출이 있다 — 장부가 두 번 세지 않는다.

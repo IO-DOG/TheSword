@@ -193,7 +193,7 @@ public class UI_TallyPopup : UI_Popup
 
         Line(root, "AltarTitle", CodeUI.ProseFont, 34f, Gold, ref y, 44f).text = Managers.GetString(AltarTitle);
         _altarDesc = Line(root, "AltarDesc", CodeUI.NumberFont, 22f, Soft, ref y, 34f);    // "10%" — 숫자 글꼴(Legend 와 같은 까닭)
-        _altarDesc.text = string.Format(Managers.GetString(AltarDesc), offer.Percent.ToString("0.#"));
+        _altarDesc.text = string.Format(Managers.GetString(AltarDesc), offer.Percent.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture));   // 쉼표 소수 지역에서 "10,5%" 가 되지 않게
         y -= 10f;
 
         _enabled[0] = offer.Sells && offer.Atk > 0f;
@@ -319,7 +319,15 @@ public class UI_TallyPopup : UI_Popup
                 Close();
             return;
         }
-        if (Managers.UI.TopPopup != this || t < InputDelay)
+        // 사람이 못 보는 동안은 저절로 닫히는 시계(제단 없는 결산)만 세운다 — 창을 내렸다(알트탭)·Steam 오버레이·다른 창이 위에 있다.
+        // 결산이 떠 있으면 메뉴가 안 열려(TryOpenMenu) 알트탭한 사이에 결산이 저절로 닫히고 그 뒤에 메뉴가 열렸다 — 돌아온 사람은
+        // 결산을 못 봤다(12-01). 이제는 돌아와도 결산이 그대로 있다. 대사 자동 넘김(StoryUI.AutoRead)과 같은 조건, 에디터는 늘 앞으로 본다.
+        // 입력은 막지 않는다 — 오버레이 표시가 남아 버려도 Enter·Tab·클릭으로 닫힌다(막으면 계단이 결산을 영영 기다렸다, 리뷰 지적).
+        bool top = Managers.UI.TopPopup == this;
+        bool away = Application.isEditor == false && (Application.isFocused == false || SteamManager.OverlayActive);
+        if ((away || top == false) && _closeAt < float.MaxValue)
+            _closeAt += Time.unscaledDeltaTime;
+        if (top == false || t < InputDelay)
             return;
 
         bool enter = GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter) || GameKeys.Down(KeyCode.Space);
