@@ -419,6 +419,9 @@ def check_doc_numbers():
             ("TOWER_MIN_WASTE", said(r"물약 (\d+)개를 버려도 완주\)"), const(gen, "TOWER_MIN_WASTE")),
             ("GhostAlpha", said(r"보스를 알파 ([\d.]+\d) 로 비치게"),
              const(read(os.path.join(SCRIPTS, "Utils", "BossSeeThrough.cs")), "GhostAlpha")),
+            # 화로의 켠 값(용광로 '금고냐 밸브냐', 11-30) — 문서는 %, 상수는 비율
+            ("FURNACE_LIT_COST", said(r"최대 HP 의 (\d+)%\"\(`FURNACE_LIT_COST`"),
+             [round(v * 100, 6) for v in (const(gen, "FURNACE_LIT_COST") or [])]),
             ("DawnLevel", said(r"참 결말\(Lv (\d+)\)"),
              const(read(os.path.join(SCRIPTS, "Managers", "Contents", "StoryDirector.cs")), "DawnLevel"))):
         if not told or not real or told != real:
