@@ -204,6 +204,38 @@ public static class SaveStore
         else File.Move(temp, path);
     }
 
+    /// <summary>
+    /// 옛 지도의 체크포인트를 새 지도로 옮겨 적기 직전에 원본(본 파일과 .bak)을 남긴다(Checkpoint.premigration-<내용 해시 8자>.json, 같은 내용이면 한 번만).
+    /// 옮긴 것을 쓰면 원본은 .bak 으로 밀려나는데, 다음 층 입구의 저장이 그 .bak 을 덮어 원본이 사라졌다 — 옮기기에 탈이 있다고 나중에 알아도
+    /// 되돌릴 것이 없었다(12-01 통독 리뷰). 클라우드 패턴에는 없다(이 기기의 안전판). 새 게임이 지우지 않는다. 실패해도 저장은 그대로 간다.
+    /// </summary>
+    public static void KeepBeforeMigration(string directory)
+    {
+        // 읽힌 쪽이 본 파일인지 .bak 인지 여기서는 모른다(TryRead 가 본 파일이 깨졌으면 .bak 을 읽는다) — 있는 것을 둘 다 남긴다.
+        // 내용 해시가 이름이라 같은 것은 한 번만 생긴다.
+        foreach (string suffix in new[] { "", ".bak" })
+        {
+            string path = Path.Combine(directory, FileName + suffix);
+            try
+            {
+                if (File.Exists(path) == false)
+                    continue;
+                string tag;
+                using (SHA256 sha = SHA256.Create())
+                    tag = BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path)), 0, 4).Replace("-", "");
+                string copy = Path.Combine(directory, "Checkpoint.premigration-" + tag + ".json");
+                if (File.Exists(copy))
+                    continue;
+                File.Copy(path, copy + ".tmp", true);      // 반쯤 쓴 사본이 그 이름을 차지해 다음 시도를 막지 않게
+                File.Move(copy + ".tmp", copy);
+            }
+            catch (Exception ex)    // 이 사본은 덤이다 — 무엇이 던져도 옮긴 판의 저장은 그대로 간다
+            {
+                Debug.LogWarning($"[Save] 옮기기 전 원본을 남기지 못했다({Path.GetFileName(path)}): {ex.Message}");
+            }
+        }
+    }
+
     /// <summary>새 게임. 이 빌드가 읽지 못하는 저장(keepAside)은 지우지 않고 Unreadable/<시각>/ 으로 옮긴다 — 타이틀이 "원본은
     /// 보존됩니다" 라고 약속했고, 지도 보관 파일이 빠진 패치(K1) 뒤라면 다음 패치가 그것을 살릴 수 있다. Steam 클라우드는 맨 위
     /// 폴더의 이름 적힌 파일만 올린다. 읽기 전용 파일도 지운다(지우다 던지면 새 게임이 검은 화면에서 멈췄다).</summary>

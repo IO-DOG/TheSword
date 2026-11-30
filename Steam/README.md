@@ -15,7 +15,7 @@
 | 그다음 | 심사가 끝난 날부터: 앱 만들기 → 빌드 올리기 → 스토어 검토(3~5영업일) → Coming Soon 2주 이상 → 출시. **가장 빨라도 심사 끝 + 약 3주** — 아래 "가장 빠른 길" 표(11-04 기준)는 날짜만 밀린다 | |
 | 오너 결정 | 챕터 1·2 난이도(플레이테스트 뒤 — 올렸을 때의 숫자는 `Documents/TheSword_재미검증_v2.md` 6.6) | 출시 전에 정한다(점수 기준 값이 바뀐다) |
 | 정함 (11-28) | 스토어 이름 `The Sword: Tower of the Hungry Blade` · 가격 $9.99 + 출시 할인 10% · 챕터 1·2 난이도는 플레이테스트 뒤(지금 값 그대로) · 번체는 출시 뒤(번역가가 생기면) · 곡은 지금 한 곡으로 출시(의뢰 곡이 오면 `BGM_CH0~4` 키에 올린다) | 오너 "제안대로" |
-| 권함 | 체험판 사람 플레이테스트 먼저 — `Documents/TheSword_플레이테스트_안내.md`, 보낼 zip 은 `Build/Playtest/TheSword_Demo_20261130.zip`(설문 13문항이 든 안내 포함) | 재미는 시뮬레이션·봇으로만 쟀다 |
+| 권함 | 체험판 사람 플레이테스트 먼저 — `Documents/TheSword_플레이테스트_안내.md`, 보낼 zip 은 `Build/Playtest/TheSword_Demo_20261201.zip`(설문 13문항이 든 안내 포함) | 재미는 시뮬레이션·봇으로만 쟀다 |
 
 | 파일 | 무엇 |
 |---|---|
@@ -226,7 +226,7 @@ App Admin → Application → **Steam Cloud** [S9].
 | `StorySeen.json` | 이번 판에 본 장면 | `StoryDirector` |
 | `Records.json` | 판을 넘어 남는 기록(본 결말·장면·통계). 새 게임이 지우지 않는다 | `Records` |
 
-- 올리지 **않는** 것: `Player.log`·`Player-prev.log`(같은 폴더에 있다 — 그래서 `*` 가 아니라 이름을 적는다), 쓰는 중에 잠깐 생기는 `*.tmp`, 기록 파일의 로컬 안전망 `Records.json.bak`·`StorySeen.json.bak`·`*.corrupt`, 읽지 못해 비켜 둔 `Unreadable/`,
+- 올리지 **않는** 것: `Player.log`·`Player-prev.log`(같은 폴더에 있다 — 그래서 `*` 가 아니라 이름을 적는다), 쓰는 중에 잠깐 생기는 `*.tmp`, 지도를 고친 패치 뒤 이어하기가 옮기기 전에 남기는 원본 `Checkpoint.premigration-*.json`(이 기기의 안전판, 12-01), 플레이 기록 `PlayLog.jsonl`(테스터가 직접 보낸다), 기록 파일의 로컬 안전망 `Records.json.bak`·`StorySeen.json.bak`·`*.corrupt`, 읽지 못해 비켜 둔 `Unreadable/`,
   레지스트리의 설정(해상도·소리·언어). Valve 도 기기마다 다른 설정은 올리지 말라고 한다 [S9].
 - **데모는 같은 폴더에 쓴다**: 같은 PC 에서는 클라우드 없이도 본편이 데모 세이브를 이어받는다(둘 다 `LocalLow\CozyByte\TheSword`,
   콘텐츠도 같다 — D1). 데모 빌드의 회사·제품 이름(`CozyByte` / `TheSword`)을 바꾸면 폴더가 달라져 세이브가 안 넘어간다.

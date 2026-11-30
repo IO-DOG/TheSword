@@ -1073,6 +1073,8 @@ public class GameManager
             // 옮겨 온 것도 지금 지도로 적는다 — 처음 것은 .bak 으로 밀려 남는다(SaveStore.Write).
             snapshot.Progress = CaptureProgress();
             snapshot.PlayTime = PlayTime;
+            if (migrated && file == null)
+                SaveStore.KeepBeforeMigration(SaveStore.DirectoryPath);    // 이어하기로 옮긴 판 — 원본이 곧 .bak 으로 밀려 다음 저장에 덮인다
             try { SaveStore.Write(SaveStore.DirectoryPath, snapshot); }
             catch (Exception ex) when (SaveStore.IsSaveError(ex))
             {
