@@ -1013,8 +1013,14 @@ public class AutoPlayer : MonoBehaviour
         foreach (Equip eq in map.GetComponentsInChildren<Equip>(false))
             Bump(map, eq.transform, PriEquip, 0, ref best, ref bump, ref hasBump, ref bestScore);
 
+        // 밸브가 열쇠 문 뒤인 화로 층(용광로 '금고냐 밸브냐')에서는 닿는 대로 먼저 잠근다 — 켠 채 싸우는 값이 크다(최대 HP 의 1할 안팎).
+        // 문은 남는 열쇠가 있을 때만 길이 난다(PathMover → KeyInventory.CanOpen). 그 밖의 레버는 예전처럼 몬스터 뒤다.
+        int stageNow = Managers.Game.PlayerData.CurStageid + 1;
+        FloorFurnace furnace = map.GetComponent<FloorFurnace>();
+        bool valveFirst = furnace != null && furnace.IsLit
+                          && stageNow < GeneratedStory.ValveDoors.Length && GeneratedStory.ValveDoors[stageNow] >= 0;
         foreach (Lever lever in map.GetComponentsInChildren<Lever>(false))
-            Bump(map, lever.transform, PriLever, 0, ref best, ref bump, ref hasBump, ref bestScore);
+            Bump(map, lever.transform, valveFirst ? PriKey : PriLever, 0, ref best, ref bump, ref hasBump, ref bestScore);
 
         foreach (PortalController portal in map.GetComponentsInChildren<PortalController>(false))
         {

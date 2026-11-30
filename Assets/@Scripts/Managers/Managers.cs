@@ -164,6 +164,7 @@ public class Managers : MonoBehaviour
         //Debug.Log("Managers");
         SteamManager.RunCallbacks();
         PauseWhileAway();
+        PlayLog.Tick();
         _input.OnUpdate();
     }
 

@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 public enum StoryKind { Dialogue, Card, Bark, Choice, Credits }
 public enum StoryTrigger { Prologue, Village, ChapterStart, FloorFirst, TraitFirst, FloorType, Mechanic, Death, BossIntro, BossDefeat, Ending, Epilogue, Credits, FloorBark }
 public enum StoryPrologue { ContractAfter, KingslimeReveal, KingslimeClear }
-public enum StoryMechanic { Forecast, Fatal, Overflow, Vault, SpareKey, Choice, Rune, NoKey, Warp, Death, Crit, LevelUp, Fork, Current, Furnace, Ice, Rift }   // 맨 끝에만 더한다(story_gen.MECHANICS 순서)
+public enum StoryMechanic { Forecast, Fatal, Overflow, Vault, SpareKey, Choice, Rune, NoKey, Warp, Death, Crit, LevelUp, Fork, Current, Furnace, Ice, Rift, ValveDoor }   // 맨 끝에만 더한다(story_gen.MECHANICS 순서)
 public enum StoryEnding { Choice, Seal, Hold, Dawn }
 public enum StoryPortrait { None, Damian, Sword, Boss }
 public enum StoryCueKind { Emote, Shake, Flash, White, Dark, Clear, CamUp, CamClose, CamPlayer, CamMonster, CamBoss, Pose, Bgm, BgmStop, BgmFloor, Fx, Boom, Soul, Hands, VortexIn, VortexStop, Walk, Backdrop, Letterbox, BgmLow }
@@ -655,8 +655,9 @@ public class StoryDirector : MonoBehaviour
         if (s_instance == null || Contracted == false)
             return;
         Door door = NearestDoor();
-        if (door != null && door._doorIndex_forActive == FloorFact(GeneratedStory.VaultDoors, CurFloor, -1))
-            return;     // 금고 문은 그 앞에 설 때 따로 가르친다 (WatchFloor)
+        if (door != null && (door._doorIndex_forActive == FloorFact(GeneratedStory.VaultDoors, CurFloor, -1)
+                             || door._doorIndex_forActive == FloorFact(GeneratedStory.ValveDoors, CurFloor, -1)))
+            return;     // 금고 문·밸브 문은 그 앞에 설 때 따로 가르친다 (WatchFloor)
         if (door != null && door._doorIndex_forActive == FloorFact(GeneratedStory.ForkDoors, CurFloor, -1)
             && Unseen(StoryMechanic.Fork).Count > 0)
         {
@@ -737,6 +738,19 @@ public class StoryDirector : MonoBehaviour
         {
             List<StoryScene> scenes = Unseen(StoryMechanic.Vault);
             Door door = scenes.Count > 0 ? FindDoor(vault) : null;
+            if (door != null && Near(me, door.transform.position))
+            {
+                EnqueueScenes(scenes, false, 0f);
+                return;
+            }
+        }
+
+        // 밸브 문(용광로, 11-30): 화로가 켜져 있고 문이 닫혀 있을 때 그 앞에 처음 서면 두 줄 — 남는 열쇠 하나로 밸브냐 금고냐.
+        int valve = FloorFact(GeneratedStory.ValveDoors, floor, -1);
+        if (valve >= 0 && Managers.Data.DoorActiveDic.TryGetValue(valve, out bool valveClosed) && valveClosed)
+        {
+            List<StoryScene> scenes = Unseen(StoryMechanic.ValveDoor);
+            Door door = scenes.Count > 0 ? FindDoor(valve) : null;
             if (door != null && Near(me, door.transform.position))
             {
                 EnqueueScenes(scenes, false, 0f);

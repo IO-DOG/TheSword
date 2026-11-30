@@ -339,16 +339,10 @@ MAIN_KEY = {"I_00": 0, "I_01": 1, "I_02": 2}
 
 GIMMICKS_CS = os.path.join(G.ROOT, "Assets", "@Scripts", "Data", "GeneratedGimmicks.cs")
 
-# 시험판 "금고냐 밸브냐"(11-30 오너 결정) — 지도·데이터는 그대로 두고 셈만 바꾼다. 환경 변수라 작업 프로세스가 물려받는다.
-#   THESWORD_PROTO_VV=B:0.10   화로 층에 여분 열쇠 하나(곁길 몬스터 뒤) + 화로 구역 들머리의 밸브 문 + 지금의 금고(룬). 열쇠 하나로 둘 중 하나.
-#   THESWORD_PROTO_VV=A:0.10   금고를 화로 구역 들머리로 옮기고 안에 밸브(그 층에 룬 없음). 열쇠는 들고 온 여분뿐.
-#   THESWORD_PROTO_VV=N:0.10   배율만 올린다(밸브는 지금처럼 공짜 — "숫자만" 안과 견주는 대조군).
-# 뒤의 수는 켠 채 화로 방 몬스터와 다 싸우면 더 치르는 값(설계 플레이어 최대 HP 대비).
-PROTO_VV = os.environ.get("THESWORD_PROTO_VV", "")
-VV_KIND, VV_COST = (PROTO_VV.split(":")[0], float(PROTO_VV.split(":")[1])) if PROTO_VV else ("", 0.0)
-VV_FORCE = PROTO_VV.split(":")[2] if PROTO_VV.count(":") > 1 else ""     # B:0.20:valve — 모두에게 한 습관만(짝 대조)
-assert VV_KIND in ("", "A", "B", "N"), PROTO_VV
-VV_BOSS_FLOOR = 60
+# "금고냐 밸브냐"(11-30 오너 결정): 용광로 금고 층과 60층 보스 방은 밸브가 열쇠 문 뒤다 — 지도에서 읽는다(layout_gen.valve_doors).
+# THESWORD_VV=valve|vault|smart 는 모두에게 한 습관만 준다(짝 대조 — "어느 쪽이 늘 이기지 않는가").
+VV_FORCE = os.environ.get("THESWORD_VV", "")
+assert VV_FORCE in ("", "valve", "vault", "smart"), VV_FORCE
 
 
 def read_furnaces():
@@ -406,8 +400,6 @@ class World:
         # 용광로 화로(11-24) — 켜진 동안 그 방 몬스터의 공격이 배율만큼 세다(FloorFurnace.AttackMul). 기준(ParLoss)은 그대로라
         # 켠 채 싸우면 장부가 나빠진다. 같은 줄의 "켜진" 판을 따로 지어 둔다(키가 달라 값 캐시가 섞이지 않는다).
         self.furnaces = read_furnaces()
-        if VV_KIND:
-            self.furnaces = {f: (self.vv_mul(f, ids), ids) for f, (_, ids) in self.furnaces.items()}
         self.rifts = read_rifts()
         self.lit = {}
         for name, rows in self.tables.items():
@@ -418,34 +410,6 @@ class World:
                     MONSTER_BY_KEY[md["_key"]] = lit[i] = md
             self.lit[name] = lit
         self.specs = {f: floor_spec(self, f) for f in range(G.HANDMADE_FLOORS + 1, G.TOTAL_FLOORS + 1)}
-        if VV_KIND in ("A", "B"):
-            # 60층 보스 방의 화로 — 밸브 문은 보스 앞 방, 열쇠는 그 층 골방의 여분(초록). 보스는 층 몹을 다 잡은 레벨(+1)로 푼다.
-            b = self.specs[VV_BOSS_FLOOR]["boss"]
-            mul = self.vv_mul(VV_BOSS_FLOOR, [b], up=1)
-            for name, rows in self.tables.items():
-                md = dict(rows[b], Attack=rows[b]["Attack"] * mul, _key=("lit:" + name, b))
-                MONSTER_BY_KEY[md["_key"]] = self.lit[name][b] = md
-            self.specs[VV_BOSS_FLOOR]["vvboss"] = (0, mul)
-
-    def vv_mul(self, floor, ids, up=0):
-        """시험판: 켠 채 화로 방 몬스터와 다 싸우면 더 치르는 값이 설계 플레이어 최대 HP 의 VV_COST 가 되는 배율
-        (generate_content.furnace_mul 과 같은 길 — 목표만 "파수꾼 한 판 값" 에서 바꿨다)."""
-        rows = self.tables["normal"]
-        lvl = G.target_level(floor, self.start[0]) + up
-
-        def loss(md, mul=1.0):
-            p = G.player_with_runes(self.ptable, lvl, floor)
-            won, _, l = G.simulate_battle(p, G.creature_of(dict(md, Attack=md["Attack"] * mul)))
-            return l if won else p.max_hp
-        want = sum(loss(rows[i]) for i in ids) + VV_COST * G.player_with_runes(self.ptable, lvl, floor).max_hp
-        lo, hi = 1.0, 3.0
-        for _ in range(30):
-            mid = (lo + hi) / 2
-            if sum(loss(rows[i], mid) for i in ids) < want:
-                lo = mid
-            else:
-                hi = mid
-        return round(lo, 4)
 
     def gain(self, code):
         """셀 코드 'I_14' -> ('atk'|'dfn'|'hp', 양) 룬, ('heal', 비율) 물약, ('key', 색) 열쇠."""
@@ -506,7 +470,7 @@ def floor_spec(world, floor):
     doors = [c for c, v in cells.items() if v in L.DOOR_CELLS]
     main = sorted((d for d in doors if L._cuts_path(g, spawn, up, d)), key=lambda d: (int(cells[d]) - 3) % 3)
     assert len(main) == 3, (floor, main)
-    vault_doors = [d for d in doors if d not in main]
+    vault_doors = [d for d in doors if d not in main and d not in L.valve_doors(g)]
     region = {}
     for r in range(4):
         for c in L._flood_locked(g, spawn, set(main[r:])):
@@ -574,24 +538,19 @@ def floor_spec(world, floor):
                 if lever not in L._flood_locked(blocked, spawn, set()):
                     cut.append(int(v[2:]))
         spec["furnace"] = (ids, cut, region[lever])
-        if VV_KIND in ("A", "B") and spec["vault"]:
-            # 밸브 문은 화로 방 몬스터가 처음 나오는 구역의 들머리(그놈들을 안 지나고 닿는다). B 는 그 구역까지의 덤 없는 곁길 하나가
-            # 여분 열쇠(금고와 같은 색)를 지킨다. A 는 그 층에 룬이 없다(금고가 밸브 방이 됐다).
-            zone = min(r for r, reg in enumerate(spec["regions"])
-                       if any(i in reg["forced"] or i in [m for m, _ in reg["side"]] for i in ids))
-            color = spec["vault"][0]
-            keymob = None
-            if VV_KIND == "B":
-                for r in range(zone, -1, -1):
-                    side = spec["regions"][r]["side"]
-                    j = next((j for j, (m, loot) in enumerate(side) if m not in ids and loot is None), None)
-                    if j is not None:
-                        keymob = side[j][0]
-                        side[j] = (keymob, ("key", color))
-                        break
+        # 밸브가 열쇠 문 뒤인 층('금고냐 밸브냐'): 문 색의 남는 열쇠 하나로 화로를 끄느냐, 아끼느냐(이 층 금고·뒤 층).
+        # 문은 화로 방 몬스터가 처음 나오는 구역에서 그놈들보다 먼저 닿는다. 그 층 열쇠는 곁길 파수꾼 뒤 골방(side 의 덤 ('key', 색)).
+        # 보스층은 보스가 화로 방 몬스터다 — 보스 앞에서 고른다(vvboss).
+        valves = L.valve_doors(g)
+        if valves:
+            color = (int(cells[valves[0]]) - 3) % 3
+            if spec["boss"] in ids:
+                spec["vvboss"] = (color,)
+                spec["furnace"] = None
             else:
-                spec["vault"] = None
-            spec["vv"] = dict(color=color, zone=zone, keymob=keymob)
+                spec["vv"] = dict(color=color, zone=min(
+                    r for r, reg in enumerate(spec["regions"])
+                    if any(i in reg["forced"] or i in [m for m, _ in reg["side"]] for i in ids)))
     # 짝 균열(왕좌): 문을 벽으로 친 그래프에서 두 칸 사이에 선 관문 하나(gimmicks.place_rift) — 균열을 쓰면 그놈을 건너뛴다.
     if floor in world.rifts:
         a, b = world.rifts[floor]
@@ -638,7 +597,7 @@ def _check_spec(world, spec):
     elif plan[0] == "key":
         assert loot == [("key", plan[1])], (f, loot, plan)
     else:
-        assert spec["vault"] == (plan[1], world.gain(plan[2])) or (VV_KIND == "A" and "vv" in spec and spec["vault"] is None), (f, spec["vault"], plan)
+        assert spec["vault"] == (plan[1], world.gain(plan[2])), (f, spec["vault"], plan)
     cp = G.choice_pair(f)
     if cp:
         got = spec["choice"]
@@ -739,8 +698,9 @@ def sample_persona(seed):
     # 반은 하던 순서대로 싸운다. 짐작이다.
     P.valve = pick(("first", .5), ("order", .5))
     P.rift = pick(("skip", .5), ("fight", .5))        # 왕좌 균열(11-24) — 짐작이다
-    if VV_KIND:                                       # 시험판 — 맨 끝에서 뽑아 앞 습관이 씨앗마다 그대로다
-        P.vv = VV_FORCE or pick(("valve", .34), ("vault", .33), ("smart", .33))
+    # 밸브 문('금고냐 밸브냐', 11-30) — 맨 끝에서 뽑아 앞 습관이 씨앗마다 그대로다. 짐작이다.
+    choice = pick(("valve", .34), ("vault", .33), ("smart", .33))
+    P.vv = VV_FORCE or choice
     return P
 
 
@@ -1151,11 +1111,11 @@ class Run:
             self.lit_ids = set()
 
     def vv_gate(self, spec, vv, r, f, pots):
-        """시험판 "금고냐 밸브냐": 화로 구역 들머리의 밸브 문. 여분 열쇠(금고와 같은 색)가 있으면 지금 잠글지 고른다 —
-        잠그면 이 층의 화로가 꺼지고 열쇠가 준다, 아끼면 켠 채 싸우고 그 열쇠로 금고(B: 이 층, A: 뒤 층)를 연다."""
+        """'금고냐 밸브냐': 화로 방 앞의 밸브 문. 그 색의 남는 열쇠가 있으면 지금 잠글지 고른다 —
+        잠그면 이 층의 화로가 꺼지고 열쇠가 준다, 아끼면 켠 채 싸우고 그 열쇠로 금고(이 층이나 뒤 층)를 연다."""
         c = vv["color"]
         side = spec["regions"][r]["side"]
-        j = next((j for j, (m, _) in enumerate(side) if m == vv["keymob"]), None)
+        j = next((j for j, (_, loot) in enumerate(side) if loot == ("key", c)), None)
         if j is not None:                                # 열쇠를 지키는 곁길이 이 구역에 있다 — 화로 방보다 먼저 찾아간다
             km, loot = side[j]
             self.early.add(km)
@@ -1469,7 +1429,7 @@ def summarize(r, table, ref):
         grinds=r.grinds, level=r.level,
         paid=r.paid, par=r.par, altar_paid=r.altar_paid, altar_n=r.altar_n, foretold=r.foretold,
         score=r.score(), stars=list(r.stars), bands=list(r.bands), low=low, low_at=low_at, fights=fights, pots=pots,
-        extras=list(r.extras), **(dict(vv=list(r.vvlog), vvh=P.vv) if VV_KIND else {}))
+        extras=list(r.extras), vv=list(r.vvlog), vvh=P.vv)
 
 
 _W = None
@@ -1869,8 +1829,7 @@ def main(argv=None):
                 print(f"  {k}/{len(jobs)} 판 ({time.time() - t0:.0f}초)", flush=True)
     results.sort(key=lambda r: (r["ref"] or "", r["table"], r["seed"]))
     report(results, time.time() - t0, mob_loss, W.stages)
-    if VV_KIND:
-        report_vv(results, W)
+    report_vv(results, W)
     if args.json:
         import json
         with open(args.json, "w", encoding="utf-8") as f:
@@ -1879,12 +1838,12 @@ def main(argv=None):
 
 
 def report_vv(results, world):
-    """시험판 "금고냐 밸브냐" 의 요약 — 무작위 사람(일반 표, 층마다 스킬 한 번)이 화로 층에서 무엇을 만나고 무엇을 골랐나."""
+    """[10] '금고냐 밸브냐' 의 요약 — 무작위 사람(일반 표, 층마다 스킬 한 번)이 화로 층에서 무엇을 만나고 무엇을 골랐나."""
     import collections
     rows = [r for r in results if r["table"] == "normal" and not r["ref"] and r.get("scope") == "floor"]
     logs = [(r["vvh"], f, what, extra) for r in rows for f, what, extra in r["vv"]]
     n = len(logs)
-    print(f"\n[시험판 vv:{VV_KIND} 켠 값 {VV_COST:.0%}] 화로 배율 " + " ".join(f"{f}층 x{m:.2f}" for f, (m, _) in sorted(world.furnaces.items())))
+    print(f"\n[10] 금고냐 밸브냐" + (f" (모두 {VV_FORCE})" if VV_FORCE else "") + " — 화로 배율 " + " ".join(f"{f}층 x{m:.2f}" for f, (m, _) in sorted(world.furnaces.items())))
     if not n:
         print("    밸브 문 앞에 선 판이 없다")
         return

@@ -379,6 +379,167 @@ def add_furnace(grid, doors, floor, floor_ok, elite_code=None):
     return None
 
 
+def _solid(grid, p):
+    v = _cell(grid, p)
+    return v is not None and (v == "0" or v.startswith("W"))
+
+
+def _alcove_spots(grid, cells, near_doors):
+    """cells(방 칸)에서 밖으로 두 칸 팔 수 있는 자리 [(방 칸, 입구, 안쪽)] — layout_v2.carve_alcove 와 같은 규칙을 다 지은 격자에 댄다.
+    방 칸은 빈 바닥이고 양옆이 열려 있다(모서리·통로 아님), 입구는 방 칸과 안쪽에만, 안쪽은 입구에만 닿는다, 테두리 한 칸 안쪽까지만."""
+    h, w = len(grid), len(grid[0])
+    out = []
+    for bx, by in sorted(cells):
+        if _cell(grid, (bx, by)) != "1" or (bx, by) in near_doors:
+            continue
+        for dx, dy in DIRS:
+            if not (_walk(_cell(grid, (bx + dy, by + dx))) and _walk(_cell(grid, (bx - dy, by - dx)))):
+                continue
+            gate, prize = (bx + dx, by + dy), (bx + 2 * dx, by + 2 * dy)
+            if not all(1 <= c[0] < w - 1 and 1 <= c[1] < h - 1 for c in (gate, prize)):
+                continue
+            if not (_solid(grid, gate) and _solid(grid, prize)):
+                continue
+
+            def touches(c, allow):
+                return any(n not in allow and not _solid(grid, n) for n in ((c[0] + ex, c[1] + ey) for ex, ey in DIRS))
+            if touches(gate, {(bx, by), prize}) or touches(prize, {gate}):
+                continue
+            out.append(((bx, by), gate, prize))
+    return out
+
+
+DOOR_ACROSS = {0: "6", 1: "7", 2: "8"}      # 세로문 — 가로로 지나간다(위아래가 벽). layout_gen.DOOR_V
+DOOR_ALONG = {0: "3", 1: "4", 2: "5"}       # 가로문 — 세로로 지나간다(좌우가 벽). layout_gen.DOOR_H
+
+
+def add_furnace_locked(grid, doors, floor, floor_ok, color, elite_code=None, boss=False):
+    """'금고냐 밸브냐'(11-30 오너 결정) — 화로 층의 밸브를 문 달린 골방에 넣는다. 문 색(color)은 그 층 금고 색이다.
+      · 밸브 골방: 입구가 문, 안쪽이 밸브(레버). 화로 방 몬스터를 안 지나고 닿는다.
+      · 열쇠 골방: 입구에 곁길 몬스터 하나를 옮겨 세우고(파수꾼) 안쪽에 그 색 열쇠 — 역시 화로 방보다 먼저 닿는다.
+    열쇠 하나로 이 층의 화로를 끄느냐(밸브), 금고의 룬을 얻느냐. 보스층(boss)은 보스가 화로 방 몬스터고 열쇠 골방은 이미 있는 그 층의
+    여분 열쇠가 맡는다(파지 않는다). 그 층 큰길 열쇠로 밸브 문을 여는 것은 게임이 막는다(KeyInventory.StrandedFloor).
+    성공하면 grid 를 고치고 (화로 칸, 화로 방 몬스터 칸들, 밸브, 열쇠 파수꾼 칸 또는 None, 밸브 문 칸) 을 돌려준다."""
+    from layout_gen import _unavoidable_mob
+    s = _spawn(grid)
+    reach = _flood(grid, s)
+    rooms = _room_cells(grid)
+    if boss:
+        bcell = next(((x, y) for y, r in enumerate(grid) for x, v in enumerate(r) if v.startswith("B_")), None)
+        if bcell is None:
+            return None
+        mobs = [bcell]
+        plain = sorted((q for q in rooms if _cell(grid, q) == "1" and 2 <= abs(q[0] - bcell[0]) + abs(q[1] - bcell[1]) <= 4
+                        and _flood(grid, s, blocked={q}) | {q} == reach and len(_open_n(grid, q)) >= 3),
+                       key=lambda q: (abs(q[0] - bcell[0]) + abs(q[1] - bcell[1]), q))
+        if not plain:
+            return None
+        furnace = plain[0]
+    else:
+        comps, left = [], set(rooms)
+        while left:
+            st = left.pop(); comp = {st}; q = [st]
+            while q:
+                c = q.pop()
+                for n in _open_n(grid, c):
+                    if n in left:
+                        left.remove(n); comp.add(n); q.append(n)
+            comps.append(comp)
+        best = None
+        for comp in comps:
+            ms = sorted(q for q in comp if _cell(grid, q).startswith("M_") and _cell(grid, q) != elite_code)
+            pl = [q for q in comp if _cell(grid, q) == "1"]
+            if len(ms) >= 2 and pl and (best is None or len(ms) > len(best[1])):
+                best = (comp, ms, pl)
+        if best is None:
+            return None
+        comp, mobs, plain = best
+        cx = sum(q[0] for q in comp) / len(comp); cy = sum(q[1] for q in comp) / len(comp)
+        furnace = min(plain, key=lambda q: ((q[0] - cx) ** 2 + (q[1] - cy) ** 2, q))
+    before = _flood(grid, s, blocked=set(mobs))                # 화로 방 몬스터를 안 지나고 닿는 곳
+    near = set(doors) | {n for d in doors for n in ((d[0] + ex, d[1] + ey) for ex, ey in DIRS)}
+    walls = collections.Counter(v for row in grid for v in row if v.startswith("W"))
+    rock = walls.most_common(1)[0][0] if walls else "W_01"
+    items_all = {q for q in reach if _cell(grid, q).startswith(("I_", "E_"))}
+
+    def far(q):
+        return min(abs(q[0] - m[0]) + abs(q[1] - m[1]) for m in mobs)
+
+    # 밸브 골방 — 화로 방에서 가까운 자리부터(화로 방 몬스터와 맞닿지 않게 두 칸은 띄운다)
+    spots = [sp for sp in _alcove_spots(grid, before & rooms, near) if sp[0] != furnace and far(sp[0]) >= 2]
+    spots.sort(key=lambda sp: (far(sp[0]), sp))
+    movers = [] if boss else [q for q in sorted(reach) if _cell(grid, q).startswith("M_") and q not in mobs and _cell(grid, q) != elite_code
+                              and not _unavoidable_mob(grid, doors, q) and not (items_all - _flood(grid, s, blocked={q}))]
+    REASONS["lock:try"] += 1
+    if not spots:
+        REASONS["lock:no_valve_spot"] += 1
+    elif not boss and not movers:
+        REASONS["lock:no_mover"] += 1
+    for base, gate, prize in spots[:12]:
+        g = [list(r) for r in grid]
+        g[gate[1]][gate[0]] = (DOOR_ACROSS if gate[1] == base[1] else DOOR_ALONG)[color]
+        g[prize[1]][prize[0]] = LEVER
+        if boss:
+            why = floor_ok(g)
+            if why:
+                REASONS["lock:boss:" + why] += 1
+                continue
+            for yy, row in enumerate(g):
+                grid[yy][:] = row
+            return furnace, mobs, prize, None, gate
+        # 열쇠 골방 — 밸브 골방과 다른 방 칸에서. 파수꾼은 관문도 덤 지킴이도 아닌 곁길 몬스터를 옮겨 세운다.
+        kspots = [sp for sp in _alcove_spots(g, before & rooms, near) if sp[0] not in (base, furnace) and far(sp[0]) >= 2]
+        kspots.sort(key=lambda sp: (-min(abs(sp[0][0] - base[0]) + abs(sp[0][1] - base[1]), 8), sp))     # 밸브 문과 떨어진 쪽부터
+        if not kspots:
+            REASONS["lock:no_key_spot"] += 1
+        for m in movers:
+            for kb, kg, kp in kspots[:10]:
+                g2 = [list(r) for r in g]
+                g2[kg[1]][kg[0]], g2[m[1]][m[0]] = g2[m[1]][m[0]], "1"
+                g2[kp[1]][kp[0]] = KEYS[color]
+                if len(_open_n(g2, m)) == 1:
+                    g2[m[1]][m[0]] = rock                      # 비운 자리가 빈 막다른 칸이면 메운다
+                if kg not in _flood(g2, s, blocked=set(mobs)) or prize not in _flood(g2, s, blocked=set(mobs)):
+                    REASONS["lock:behind"] += 1
+                    continue                                   # 파수꾼을 옮긴 뒤에도 둘 다 화로 방보다 먼저 닿아야 한다
+                why = floor_ok(g2)
+                if why:
+                    REASONS["lock:" + why] += 1
+                    continue
+                for yy, row in enumerate(g2):
+                    grid[yy][:] = row
+                return furnace, mobs, prize, kg, gate
+    return None
+
+
+def check_furnace_lock(grid, ids, elite_code=None):
+    """밸브 골방 층의 꼴을 완성된 격자에서 다시 잰다 — 어긋난 것의 목록(비면 정상).
+    밸브(레버)는 문 뒤 막다른 칸이고, 그 문과 같은 색 열쇠가 파수꾼 뒤 막다른 칸에 하나 있으며, 둘 다 화로 방 몬스터(ids)를 안 지나고 닿는다."""
+    out = []
+    s = _spawn(grid)
+    cells = {(x, y): _cell(grid, (x, y)) for y, r in enumerate(grid) for x in range(len(r))}
+    mobs = {c for c, v in cells.items() if v and v[:2] in ("M_", "B_") and int(v[2:]) in ids}
+    before = _flood(grid, s, blocked=mobs)
+    levers = [c for c, v in cells.items() if v == LEVER]
+    if len(levers) != 1:
+        return [f"레버 {len(levers)}개"]
+    lever = levers[0]
+    nb = _open_n(grid, lever)
+    if len(nb) != 1 or cells[nb[0]] not in "345678" or len(cells[nb[0]]) != 1:
+        return ["밸브가 문 뒤 막다른 칸이 아니다"]
+    door = nb[0]
+    color = (int(cells[door]) - 3) % 3
+    if door not in before:
+        out.append("밸브 문이 화로 방 몬스터 뒤에 있다")
+    spare = [c for c, v in cells.items() if v == KEYS[color] and len(_open_n(grid, c)) == 1
+             and (cells[_open_n(grid, c)[0]] or "").startswith("M_") and cells[_open_n(grid, c)[0]] != elite_code]
+    if len(spare) != 1:
+        out.append(f"파수꾼 뒤 그 색 열쇠 {len(spare)}개")
+    elif _open_n(grid, spare[0])[0] not in before:
+        out.append("열쇠 파수꾼이 화로 방 몬스터 뒤에 있다")
+    return out
+
+
 # ------------------------------------------------------------------ 심층(챕터 3) — 얼음 미끄럼
 ICE_CHAPTER = 3
 

@@ -79,6 +79,7 @@ public class UI_MonsterManualPopup : UI_Popup
             .AddComponent<UI_MonsterManualPopup>();
         Managers.UI.PushPopup(popup);
         popup.Init();
+        PlayLog.Manual();
     }
 
     public override bool Init()
@@ -353,7 +354,8 @@ public class UI_MonsterManualPopup : UI_Popup
         if (map.GetComponent<FloorCurrents>() is FloorCurrents fc)
             rules.Add(Managers.GetString(ForecastUI.RuleCurrent) + Stopped(fc.Active));
         if (map.GetComponent<FloorFurnace>() is FloorFurnace ff)
-            rules.Add(Managers.GetString(ForecastUI.RuleFurnace) + Stopped(ff.IsLit));
+            rules.Add(Managers.GetString(floor < GeneratedStory.ValveDoors.Length && GeneratedStory.ValveDoors[floor] >= 0
+                                         ? ForecastUI.RuleFurnaceLocked : ForecastUI.RuleFurnace) + Stopped(ff.IsLit));
         if (GeneratedGimmicks.Ice.ContainsKey(floor))
             rules.Add(Managers.GetString(ForecastUI.RuleIce));
         if (GeneratedGimmicks.Rifts.ContainsKey(floor))

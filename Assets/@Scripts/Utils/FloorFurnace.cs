@@ -17,15 +17,18 @@ public class FloorFurnace : MonoBehaviour
     GameObject _valveMark;         // 밸브(레버) 위의 작은 불꽃 — 켜진 동안만
     SpriteRenderer _valveFire, _valveDepth;
     readonly List<GameObject> _embers = new List<GameObject>();
+    GameObject _bossEmber;         // 보스 발밑 불빛은 층 밑에 있다 — 보스가 쓰러지면 손으로 끈다
+    MonsterController _boss;
     float _clock;
     int _frame;
 
     /// <summary>그 몬스터의 공격 배율(화로가 켜져 있고 화로 방 몬스터면 배율, 아니면 1).</summary>
     public static float AttackMul(int monsterId)
     {
-        if (monsterId < 1000)
+        // 생성 몬스터는 1000 + 층*8 + 자리, 챕터 보스는 900 + 챕터(60층 보스 방 화로 — '금고냐 밸브냐' 11-30)
+        int floor = monsterId >= 1000 ? (monsterId - 1000) / 8 : monsterId >= 900 && monsterId < 905 ? (monsterId - 900 + 1) * 20 : 0;
+        if (floor == 0)
             return 1f;
-        int floor = (monsterId - 1000) / 8;
         if (GeneratedGimmicks.Furnaces.TryGetValue(floor, out (int x, int y, float mul, int[] ids) f) == false
             || System.Array.IndexOf(f.ids, monsterId) < 0)
             return 1f;
@@ -87,13 +90,21 @@ public class FloorFurnace : MonoBehaviour
             if (System.Array.IndexOf(f.ids, mc.id) < 0)
                 continue;
             var go = new GameObject("FurnaceEmber");
-            go.transform.SetParent(mc.transform, false);
+            // 챕터 보스(60층)는 제 밑에 달지 않는다 — 보스는 재질을 갈아 끼우고(BossSeeThrough) 죽을 때 통째로 복사된다(CoDead).
+            // 층 밑에 두고 보스가 꺼지면 같이 끈다(Update).
+            bool boss = mc.id < 1000;
+            go.transform.SetParent(boss ? root.transform : mc.transform, false);
             go.transform.position = mc.transform.position + new Vector3(0f, 0.011f, 0f);
             go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-            Vector3 ls = mc.transform.lossyScale;
+            Vector3 ls = boss ? Vector3.one * 0.5f : mc.transform.lossyScale;      // 보스는 두 배 크게
             go.transform.localScale = new Vector3(1f / ls.x, 1f / ls.y, 1f / ls.z);
             go.AddComponent<SpriteRenderer>().sprite = Ember();
             ff._embers.Add(go);
+            if (boss)
+            {
+                ff._bossEmber = go;
+                ff._boss = mc;
+            }
         }
         ff.Refresh(true);
     }
@@ -103,6 +114,8 @@ public class FloorFurnace : MonoBehaviour
         bool lit = IsLit;
         if (lit != _shownLit)
             Refresh(false);
+        if (_bossEmber != null && _bossEmber.activeSelf && BossUp == false)
+            _bossEmber.SetActive(false);
         _clock += Time.deltaTime;
         if (_clock < 0.12f || (_fire == null && _valveFire == null))    // 화로 그림이 없어도 밸브 표지는 일렁인다
             return;
@@ -110,6 +123,9 @@ public class FloorFurnace : MonoBehaviour
         _frame = (_frame + 1) % 3;
         SetFire(Frames(lit)[lit ? _frame : 0]);
     }
+
+    // 보스가 서 있는가 — 쓰러지는 연출이 도는 동안(아직 켜져 있다)에도 불빛은 끈다.
+    bool BossUp => _boss != null && _boss.IsDead == false && _boss.gameObject.activeInHierarchy;
 
     void SetFire(Sprite s)
     {
@@ -135,7 +151,7 @@ public class FloorFurnace : MonoBehaviour
         SetFire(Frames(lit)[0]);
         foreach (GameObject e in _embers)
             if (e != null)
-                e.SetActive(lit);
+                e.SetActive(lit && (e != _bossEmber || BossUp));
         if (_valveMark != null)
             _valveMark.SetActive(lit);
     }

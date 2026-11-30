@@ -310,8 +310,8 @@ public class PathMover
 
     static bool HasKeyFor(Vector3 world, Vector3 half)
     {
-        List<int> keys = Managers.Game.KeyInventory != null ? Managers.Game.KeyInventory._keys : null;
-        if (keys == null)
+        KeyInventory inventory = Managers.Game.KeyInventory;
+        if (inventory == null || inventory._keys == null)
             return false;
 
         int n = Physics.OverlapBoxNonAlloc(world, half, s_hits, Quaternion.identity, DoorMask,
@@ -321,8 +321,7 @@ public class PathMover
             Door door = Door.Find(s_hits[i].gameObject);
             if (door == null)
                 continue;
-            int idx = door._keyIndex;
-            return idx >= 0 && idx < keys.Count && keys[idx] > 0;
+            return inventory.CanOpen(door);     // 금고·밸브 문은 남는 열쇠로만 — 못 여는 문으로 길을 내면 봇·클릭 이동이 그 앞에서 맴돈다
         }
         return false;
     }

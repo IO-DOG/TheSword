@@ -215,7 +215,8 @@ def gimmick_cells(floor, grid):
             if k == "any" or (y < len(grid) and x < len(grid[y]) and grid[y][x] == "1")}
 
 
-FURNACE_FLOORS_MIN = 11     # 11-26 밸브를 곁길 파수꾼 뒤로 옮긴 뒤 41·43·45·46·49·50·51·52·55·57·59
+FURNACE_FLOORS_MIN = 12     # 41·43·45·46·49·50·51·52·55·57·59 + 60층 보스 방(11-30 '금고냐 밸브냐')
+FURNACE_LOCKED_MIN = 11     # 그 가운데 밸브가 열쇠 문 뒤인 층 — 금고 층 10 + 60층. 52층만 예전처럼 길목 파수꾼이다
 
 
 def check_gimmick_levers():
@@ -259,7 +260,10 @@ def check_map_archive(json_path=None, archive_dir=None):
 
 
 def check_furnace_guards():
-    """화로 층마다 (층, 까닭) — 화로 방 몬스터를 막은 채 그 칸을 막으면 밸브(12)에 못 가는 몬스터 가운데 곁길(관문·정예 아님)이 없으면 걸린다."""
+    """화로 층마다 (층, 까닭).
+    밸브가 열쇠 문 뒤인 층('금고냐 밸브냐', 11-30): 밸브가 문 뒤 막다른 칸이고 그 색 열쇠가 파수꾼 뒤 막다른 칸에 하나, 둘 다 화로 방 몬스터를
+    안 지나고 닿는가(gimmicks.check_furnace_lock). 그 밖: 화로 방 몬스터를 막은 채 그 칸을 막으면 밸브(12)에 못 가는 몬스터 가운데
+    곁길(관문·정예 아님)이 없으면 걸린다."""
     import fun_sim
     import gimmicks
     world = fun_sim.World()
@@ -268,9 +272,19 @@ def check_furnace_guards():
     # ponytail: 하한 하나로만 막는다 — 생성 규칙을 바꿔 층이 바뀌면 이 수와 CLAUDE.md 화로 절을 같이 고친다.
     if len(world.furnaces) < FURNACE_FLOORS_MIN:
         out.append((0, f"화로가 {len(world.furnaces)}층뿐이다(하한 {FURNACE_FLOORS_MIN}) — 생성기가 화로를 못 넣은 층이 늘었다"))
+    locked = sum(1 for f in world.furnaces if "vv" in world.specs[f] or "vvboss" in world.specs[f])
+    if locked < FURNACE_LOCKED_MIN:
+        out.append((0, f"밸브가 열쇠 문 뒤인 화로 층이 {locked}개뿐이다(하한 {FURNACE_LOCKED_MIN})"))
     for floor in sorted(world.furnaces):
-        spec = fun_sim.floor_spec(world, floor)
-        hot_ids = set(spec["furnace"][0])
+        spec = world.specs[floor]
+        hot_ids = set(world.furnaces[floor][1])
+        if "vv" in spec or "vvboss" in spec:
+            did = f"{(floor - 1) // 20:02d}_{(floor - 1) % 20:03d}"
+            with open(os.path.join(G.STREAM, f"Dungeon_{did}.csv"), encoding="utf-8-sig") as f:
+                grid = [[c.strip() for c in line.split(",")] for line in f.read().splitlines()]
+            elite = f"M_{spec['fork']:03d}" if spec.get("fork") else None
+            out += [(floor, why) for why in gimmicks.check_furnace_lock(grid, hot_ids, elite)]
+            continue
         side = {s[0] for r in spec["regions"] for s in r["side"]}
         forced = {m for r in spec["regions"] for m in r["forced"]}
         did = f"{(floor - 1) // 20:02d}_{(floor - 1) % 20:03d}"

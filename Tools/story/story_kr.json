@@ -1728,6 +1728,16 @@
         { "key": "mech_rift.01", "speaker": "damian", "emotion": "Question", "kr": "균열 둘이 이어져 있어.\n밟으면 건너편으로 나오겠지." },
         { "key": "mech_rift.02", "speaker": "damian", "emotion": "Thinking", "kr": "사이의 놈은 건너뛰겠지.\n피는 아끼고, 그만큼 덜 크고." }
       ]
+    },
+    {
+      "id": "mech_valve_door",
+      "kind": "dialogue",
+      "trigger": "mechanic_first:valve_door",
+      "staging": "용광로의 밸브 문(문 뒤 골방에 화로 밸브 — 금고와 같은 색) 앞에 처음 섰을 때(대개 41~43층). 그 층 곁길 파수꾼 뒤의 여분 열쇠 하나로 밸브(이 층의 화로를 끈다)냐 금고(룬)냐 — 둘 중 하나라는 것만 말한다. 60층 보스 방에도 같은 문이 있다.",
+      "lines": [
+        { "key": "mech_valve_door.01", "speaker": "sword", "emotion": "Normal", "kr": "밸브가 문 안에 있군. 금고와 같은 색이다.\n남는 열쇠 하나로 둘 중 하나만 연다." },
+        { "key": "mech_valve_door.02", "speaker": "damian", "emotion": "Thinking", "kr": "불을 끄면 이 층이 싸지고,\n금고를 열면 끝까지 남는다. 숫자를 보자." }
+      ]
     }
   ],
   "prologue_rewrites": {

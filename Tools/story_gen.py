@@ -64,7 +64,8 @@ KINDS = {"dialogue": "Dialogue", "card": "Card", "bark": "Bark", "choice": "Choi
 PROLOGUES = ["contract_after", "kingslime_reveal", "kingslime_clear"]          # StoryPrologue
 MECHANICS = ["forecast", "fatal", "overflow", "vault", "spare_key", "choice",    # StoryMechanic
              "rune", "nokey", "warp", "death", "crit", "levelup", "fork",
-             "current", "furnace", "ice", "rift"]    # 챕터 기믹(11-24)
+             "current", "furnace", "ice", "rift",    # 챕터 기믹(11-24)
+             "valve_door"]                           # 용광로 밸브 문('금고냐 밸브냐', 11-30)
 ENDINGS = ["choice", "seal", "hold", "dawn"]                                    # StoryEnding
 TRAITS = {"beast": 1, "magic": 2, "guardian": 3, "immortal": 4,                 # Define.Trait
           "knight": 5, "titan": 6, "assassin": 7, "armor": 8}
@@ -271,7 +272,7 @@ def floor_facts():
         with open(os.path.join(gc.STREAM, f"Dungeon_{did}.csv"), encoding="utf-8-sig") as f:
             grid = [[c.strip() for c in line.split(",")] for line in f.read().splitlines()]
         cells = [(x, y, c) for y, row in enumerate(grid) for x, c in enumerate(row)]
-        fact = dict(type=-1, traits=0, vault=-1, spare=-1, choice=False, boss=None, fork=-1)
+        fact = dict(type=-1, traits=0, vault=-1, spare=-1, choice=False, boss=None, fork=-1, valve=-1)
         facts[floor] = fact
         if floor <= gc.HANDMADE_FLOORS:
             continue   # 손수 만든 도입부. 이야기 트리거는 5층부터다
@@ -300,6 +301,14 @@ def floor_facts():
             problems.append(f"{floor}층: 금고 문이 {len(vaults)}개")
         if vaults:
             fact["vault"] = count_at(stage, 5, vaults[0])      # Define.ObjectType.Door
+        # 밸브 문(용광로의 '금고냐 밸브냐'): 문 뒤가 레버 하나뿐인 골방. door_roles 는 이 문을 금고로 치지 않는다.
+        valves = layout_gen.valve_doors(grid)
+        if len(valves) > 1:
+            problems.append(f"{floor}층: 밸브 문이 {len(valves)}개")
+        if valves:
+            fact["valve"] = count_at(stage, 5, valves[0])
+            if fact["valve"] == -1:
+                problems.append(f"{floor}층: 밸브 문이 MapData 에 없다 (mapdata_gen 을 다시 돌릴 것)")
 
         # 여분 열쇠: 같은 색 열쇠가 둘인 층의, 파수꾼 뒤 막다른 칸의 열쇠.
         keys = [(x, y, c) for x, y, c in cells if c in layout_gen.KEY_ITEM.values()]
@@ -808,6 +817,8 @@ def emit_cs(scenes, speaker_rows, facts, source, plan):
           "generate_content.floor_type: 0 기본 1 인색 2 관문 3 넉넉 4 보물")
     array("int", "VaultDoors", (str(facts[f]["vault"]) if f else "-1" for f in floors),
           "금고 문(네 번째 문)의 Door._doorIndex_forActive, 없으면 -1")
+    array("int", "ValveDoors", (str(facts[f]["valve"]) if f else "-1" for f in floors),
+          "밸브 문(용광로 — 문 뒤 골방에 화로 밸브)의 Door._doorIndex_forActive, 없으면 -1. 금고처럼 남는 열쇠로만 열린다(KeyInventory.StrandedFloor)")
     array("int", "ForkDoors", (str(facts[f]["fork"]) if f else "-1" for f in floors),
           "갈림길 노랑 문(막아도 정예 길이 도는 문)의 Door._doorIndex_forActive, 없으면 -1 — KeyInventory.StrandedFloor 가 큰길 문으로 안 센다")
     array("int", "SpareKeys", (str(facts[f]["spare"]) if f else "-1" for f in floors),

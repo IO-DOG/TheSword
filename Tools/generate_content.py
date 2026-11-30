@@ -520,10 +520,11 @@ def sized_rune(floor, stat):
 # Tools/fun_sim.py [7] 이 이 콘텐츠에서 무작위 사람 500판(스킬은 층마다 한 번)을 돌려 찍는다(11-16 봇 완주로 맞춘 보정 x0.950 — 11-24 전에는 v1 비 x1.087).
 # 몬스터·물약·덤·스킬을 다시 맞추면 [7] 을 다시 돌려 이 표를 간다. 띠의 마지막 층 StageInfoData 에 실린다(SwordLedger).
 # 기준과 판 점수는 그대로다 — 세이브·순위표가 안 바뀐다. (11-24 지도 v2·갈림길 뒤 다시 뽑음 — 옛 표는 띠마다 ★★★ 6~35% 로 벌어져 있었다. 같은 날 보정을 x0.950 으로 바꿔 13% 남짓 빡빡해졌다)
-STAR_GREAT = (70, 52, 42, 37, 28, 30, 33, 41, 24, 25, 27, 37, 36, 32, 35, 36, 45, 33, 36, 43)
-STAR_GOOD = (84, 64, 60, 56, 38, 47, 48, 54, 31, 37, 40, 47, 45, 46, 44, 50, 54, 38, 45, 51)
-STAR_GREAT_TOWER = (63, 62, 51, 42, 33, 41, 42, 48, 28, 33, 36, 44, 34, 28, 33, 32, 43, 31, 31, 40)
-STAR_GOOD_TOWER = (89, 72, 67, 65, 47, 53, 60, 60, 36, 42, 51, 52, 45, 45, 42, 49, 52, 37, 41, 49)
+# 11-30 용광로 '금고냐 밸브냐' 뒤 띠 8~11(41~60층)만 다시 뽑았다 — 켠 채 싸운 판이 생겨 그 띠의 치름이 올랐다(옛 표로는 ★★★ 9~33%). 다른 띠는 2점 안.
+STAR_GREAT = (70, 52, 42, 37, 28, 30, 33, 41, 32, 32, 32, 42, 36, 32, 35, 36, 45, 33, 36, 43)
+STAR_GOOD = (84, 64, 60, 56, 38, 47, 48, 54, 42, 46, 46, 55, 45, 46, 44, 50, 54, 38, 45, 51)
+STAR_GREAT_TOWER = (63, 62, 51, 42, 33, 41, 42, 48, 34, 38, 39, 48, 34, 28, 33, 32, 43, 31, 31, 40)
+STAR_GOOD_TOWER = (89, 72, 67, 65, 47, 53, 60, 60, 44, 46, 54, 55, 45, 45, 42, 49, 52, 37, 41, 49)
 for _table in (STAR_GREAT, STAR_GOOD, STAR_GREAT_TOWER, STAR_GOOD_TOWER):
     assert len(_table) == TOTAL_FLOORS // 5
 assert all(0 < g <= d for g, d in zip(STAR_GREAT + STAR_GREAT_TOWER, STAR_GOOD + STAR_GOOD_TOWER))
@@ -1553,26 +1554,47 @@ def check_tower(ptable, tower, start_state):
     return n >= TOWER_MIN_WASTE
 
 
-def furnace_mul(ptable, monsters, start_level, floor, ids, guard_id):
-    """화로 방 몬스터의 공격 배율. 켜진 채 싸우면 더 치르는 값이 밸브 파수꾼 한 판 값과 같아지게 — "끄러 갈까, 그냥 싸울까" 가
-    비슷한 무게가 되도록. 설계 플레이어(그 층 목표 레벨)로 잰다. 완주 보장은 꺼진 화로(배율 1)로 잰다 — 밸브가 화로 방보다 먼저 닿는다."""
+FURNACE_LIT_COST = 0.25   # 밸브가 문 뒤인 층: 켠 채 화로 방과 다 싸우면 더 치르는 값(설계 플레이어 최대 HP 대비)
+
+
+def furnace_mul(ptable, monsters, start_level, floor, ids, guard_id, lock=False):
+    """화로 방 몬스터의 공격 배율. 설계 플레이어(그 층 목표 레벨, 보스는 +1)로 잰다.
+      · 밸브가 문 뒤인 층(lock — '금고냐 밸브냐', 11-30): 켠 채 더 치르는 값이 최대 HP 의 FURNACE_LIT_COST. 설계 플레이어는 약하게
+        잡혀 있어 실제 사람에겐 그 절반쯤이다(fun_sim 500판: 0.25 → 가운데 11%, 0.20 → 8.5% — 0.20 이면 금고가 늘 이겼다).
+      · 그 밖(밸브 길목을 곁길 몬스터가 지킨다): 켠 채 더 치르는 값 = 그 파수꾼 한 판 값 — "끄러 갈까, 그냥 싸울까" 가 비슷한 무게.
+    완주 보장은 꺼진 화로(배율 1)로 잰다 — 밸브도 그 층 열쇠도 화로 방보다 먼저 닿고, 정답 경로는 파수꾼을 잡아 그 열쇠를 밸브에 쓴다
+    (보스층의 일반 표만은 켜진 채로 잰다 — 그 층 열쇠는 덤이라 뒤 금고에 쓰는 셈이다. build_all 의 sim)."""
     by_id = {m["id"]: m for m in monsters}
-    lvl = target_level(floor, start_level)
+    lvl = target_level(floor, start_level) + (1 if any(by_id[i]["_boss"] for i in ids) else 0)
 
     def loss(md, mul=1.0):
         p = player_with_runes(ptable, lvl, floor)
         won, _, l = simulate_battle(p, creature_of(dict(md, Attack=md["Attack"] * mul)))
         return l if won else p.max_hp
     off = sum(loss(by_id[i]) for i in ids)
-    want = off + loss(by_id[guard_id])
-    lo, hi = 1.0, 1.6
-    for _ in range(24):
+    want = off + (FURNACE_LIT_COST * player_with_runes(ptable, lvl, floor).max_hp if lock else loss(by_id[guard_id]))
+    lo, hi = 1.0, (3.0 if lock else 1.6)
+    for _ in range(30 if lock else 24):
         mid = (lo + hi) / 2
         if sum(loss(by_id[i], mid) for i in ids) < want:
             lo = mid
         else:
             hi = mid
     return round(lo, 4)
+
+
+def boss_furnace_muls(ptable, monsters, start_level):
+    """보스 방 화로(BOSS_FURNACE_FLOORS)의 {보스 id: 배율}. 지도와 무관하게 정해진다(보스 하나, 켠 값 FURNACE_LIT_COST)."""
+    out = {}
+    for m in monsters:
+        if m["_boss"] and m["_floor"] in BOSS_FURNACE_FLOORS:
+            out[m["id"]] = furnace_mul(ptable, monsters, start_level, m["_floor"], [m["id"]], None, lock=True)
+    return out
+
+
+def lit_table(table, muls):
+    """그 id 들의 공격에 배율을 곱한 표(나머지 줄은 같은 객체). 켜진 화로로 재는 시뮬레이션에만 쓴다 — 데이터로 내보내지 않는다."""
+    return [dict(m, Attack=m["Attack"] * muls[m["id"]]) if m["id"] in muls else m for m in table]
 
 
 def designed_price(ptable, monsters, start_level):
@@ -1804,6 +1826,24 @@ def chapter_lows(log):
             r = min(rows, key=lambda r: r["low"])
             out.append(f"{r['low']:.0f}%@{r['floor']}")
     return " · ".join(out)
+
+
+def check_furnace_lit(ptable, monsters, start_state, start_level, boss_muls):
+    """화로를 한 번도 안 끄고 오른다(열쇠를 전부 금고에 쓴다) — 일반 표에서는 <b>완주해야 한다</b>. 밸브가 "안 잠그면 못 넘는 문" 이
+    되면 '금고냐 밸브냐' 가 물음이 아니라 정답이 하나인 관문이다. 탑의 법은 재지 않는다 — 거기서는 밸브에 열쇠를 써야 넘는다
+    (11-30 시험판: 51층에서 죽는다. 그 표의 보장은 그 층 열쇠를 밸브에 쓰는 경로다)."""
+    if not FURNACES:
+        return True
+    muls = dict(boss_muls)
+    for f, (_, ids, gid, lock) in FURNACES.items():
+        mul = furnace_mul(ptable, monsters, start_level, f, ids, gid, lock)
+        muls.update({i: mul for i in ids})
+    ok, log, err = simulate_run(ptable, lit_table(monsters, muls), start_state, verbose=False)
+    if not ok:
+        print(f"      [실패] 화로를 한 번도 안 끄고 오른다 … {err.split(' (')[0]} — 완주해야 한다(FURNACE_LIT_COST 를 내릴 것)")
+        return False
+    print(f"             화로를 한 번도 안 끄고 오른다 … 완주\n              챕터별 최저 HP {chapter_lows(log)}")
+    return True
 
 
 def check_bad_routes(ptable, monsters, start_state, reserves):
@@ -2148,12 +2188,14 @@ def emit_ui_text_only():
 WATER_TRIES = 60   # 수로 층에서 물살이 들어가는 씨앗을 찾을 때까지 더 뽑는 횟수
 RIFTS = {}      # 층 -> (균열 a, 균열 b) — 왕좌
 ICE = {}        # 층 -> 얼음 칸 목록 — 심층
-FURNACES = {}   # 층 -> (화로 칸, 화로 방 몬스터 id, 밸브 파수꾼 id) — 용광로. 배율은 furnace_mul 이 정한다
+FURNACES = {}   # 층 -> (화로 칸, 화로 방 몬스터 id, 파수꾼 id(밸브 길목 또는 열쇠 골방), 밸브가 문 뒤인가) — 용광로. 배율은 furnace_mul 이 정한다
+BOSS_FURNACE_FLOORS = (60,)   # 보스 방에도 화로를 두는 층('금고냐 밸브냐', 11-30) — 60층 잿불풀무나방
 WATER = {}      # 층 -> (물살, 레버) — emit_layouts 가 채우고 GeneratedGimmicks.cs 로 굽는다
 
 
-def emit_layouts(monsters, write=True):
-    """100층 레이아웃 CSV 출력. 도달 불가 레이아웃은 시드를 바꿔 재생성한다."""
+def emit_layouts(monsters, write=True, only=None):
+    """100층 레이아웃 CSV 출력. 도달 불가 레이아웃은 시드를 바꿔 재생성한다.
+    only 를 주면 그 층들만 다시 뽑고 나머지는 디스크의 CSV 를 그대로 둔다(닮음 검사에만 쓴다) — 생성 규칙을 손볼 때 빨리 돌려 보는 용도."""
     by_floor = {}
     for m in monsters:
         by_floor.setdefault(m["_floor"], []).append(m)
@@ -2162,6 +2204,10 @@ def emit_layouts(monsters, write=True):
     choices, econ, made = {}, {}, {}
     for floor in range(HANDMADE_FLOORS + 1, TOTAL_FLOORS + 1):
         did, ch, _ = dungeon_id(floor)
+        if only is not None and floor not in only:
+            with open(os.path.join(STREAM, f"Dungeon_{did}.csv"), encoding="utf-8-sig") as f:
+                made[floor] = [[c.strip() for c in line.split(",")] for line in f.read().splitlines()]
+            continue
         mobs = sorted((m for m in by_floor[floor] if not m["_boss"] and not m.get("_fork")),
                       key=lambda m: m["_order"])
         boss = next((m for m in by_floor[floor] if m["_boss"]), None)
@@ -2217,21 +2263,43 @@ def emit_layouts(monsters, write=True):
                 ice = gimmicks.place_ice(g, elite_code)
                 if ice:
                     ICE[floor] = ice
-            elif ch == gimmicks.FORGE_CHAPTER and not boss:
-                # 용광로: 풀무 화로 + 밸브(레버). 밸브 길목은 곁길 몬스터가 지킨다 — 화로 방보다 먼저 닿는다.
-                def floor_ok(gg, origins=origins, doors=doors, ecell=ecell):
-                    if not validate_layout(gg, origins, doors)[0] or check_structure(gg) or layout_v2.check_fork(gg, doors, ecell)                             or check_doors(gg) or check_sealed_by_portal(gg) or check_vault_safe(gg, doors)                             or len(layout_v2.dead_end_items(gg, elite_code)) != 1:
+            elif ch == gimmicks.FORGE_CHAPTER and (not boss or floor in BOSS_FURNACE_FLOORS):
+                # 용광로: 풀무 화로 + 밸브(레버).
+                #  · 금고 층('금고냐 밸브냐', 11-30 오너): 밸브는 금고와 같은 색 문 뒤 골방, 그 색 열쇠 하나는 곁길 파수꾼 뒤 골방
+                #    (add_furnace_locked) — 열쇠 하나로 이 층의 화로를 끄느냐, 금고의 룬이냐. 보스층은 보스 방이 화로 방이고
+                #    열쇠는 그 층에 이미 있는 여분 열쇠다.
+                #  · 금고 없는 층: 밸브 길목을 곁길 몬스터가 지킨다(add_furnace, 11-26) — 화로 방보다 먼저 닿는다.
+                ap = alcove_plan(floor)
+                lock = ap[1] if ap and ap[0] in (("vault", "key") if boss else ("vault",)) else None
+                want_dead = 2 if lock is not None and not boss else 1      # 금고의 룬 + 새 열쇠 골방
+
+                def floor_ok(gg, origins=origins, doors=doors, ecell=ecell, want_dead=want_dead):
+                    if not validate_layout(gg, origins, doors)[0] or check_structure(gg) or layout_v2.check_fork(gg, doors, ecell)                             or check_doors(gg) or check_sealed_by_portal(gg) or check_vault_safe(gg, doors)                             or len(layout_v2.dead_end_items(gg, elite_code)) != want_dead:
                         return "layout"
+                    if boss and check_behind_boss(gg, (POTION_BY_HEAL[BOSS_FLOOR_POTIONS[0]],)):
+                        return "boss"
                     cc = floor_choices(gg, doors)
                     if not (cc["forced_mobs"] >= FORCED_PER_FLOOR and cc["forced_runes"] >= cc["runes"]
+                            and (not cc["boss"] or cc["boss_forced"])
                             and cc["choice_rewards"] == (2 if choice_pair(floor) else 0)):
                         return "choices"
                     return None
                 plain = [list(rr) for rr in g]
-                fz = gimmicks.add_furnace(g, doors, floor, floor_ok, elite_code)
+                if lock is not None:
+                    # 방 모양은 11-26 판 그대로 둔다 — 옛 규칙(밸브 길목 파수꾼)이 서는 씨앗만 받고, 그 뼈대에 골방 둘을 판다.
+                    # 안 그러면 새 규칙이 더 이른 씨앗에서 서서 화로 층 일곱의 지도가 통째로 바뀐다.
+                    same_seed = boss or gimmicks.add_furnace([list(rr) for rr in g], doors, floor,
+                                                             lambda gg: floor_ok(gg, want_dead=1), elite_code) is not None
+                    fz = gimmicks.add_furnace_locked(g, doors, floor, floor_ok, lock, elite_code, boss=bool(boss)) if same_seed else None
+                    if fz and gimmicks.check_furnace_lock(g, [int(g[y][x][2:].rstrip("~")) for x, y in fz[1]], elite_code):
+                        fz = None
+                        g = [list(rr) for rr in plain]
+                else:
+                    fz = gimmicks.add_furnace(g, doors, floor, floor_ok, elite_code)
                 if fz:
-                    fcell, fmobs, _, gcell = fz
-                    FURNACES[floor] = (fcell, [int(g[y][x][2:].rstrip("~")) for x, y in fmobs], int(g[gcell[1]][gcell[0]][2:].rstrip("~")))
+                    fcell, fmobs, gcell = fz[0], fz[1], fz[3]
+                    FURNACES[floor] = (fcell, [int(g[y][x][2:].rstrip("~")) for x, y in fmobs],
+                                       int(g[gcell[1]][gcell[0]][2:].rstrip("~")) if gcell else None, lock is not None)
                 elif attempt < LAYOUT_ATTEMPTS - 1 and attempt < WATER_TRIES:
                     fallback = fallback or (plain, doors)
                     continue
@@ -2410,7 +2478,8 @@ def report_keys(econ):
         if sum(spare) > 0:
             surplus_floors += 1
 
-    print("      색     큰길 문:열쇠   금고 문   여분 열쇠   열 수 있는 비율")
+    # "금고 문" 은 큰길 문이 아닌 문 전부다 — 용광로의 밸브 문(문 뒤에 화로 밸브, 11-30)도 여기 든다. 같은 열쇠를 먹는 자리라 같이 센다.
+    print("      색     큰길 문:열쇠   금고·밸브 문   여분 열쇠   열 수 있는 비율")
     for c in range(3):
         v, k = vault_total[c], spare_total[c]
         print("      %s   %3d:%-3d       %3d       %3d         %3d%%" %
@@ -2486,7 +2555,15 @@ def build_all(dry_run=False):
         return False
 
     print(f"[3/7] {HANDMADE_FLOORS + 1}~{TOTAL_FLOORS}층 완주 시뮬레이션")
-    ok, log, err = simulate_run(ptable, monsters, start_state)
+    # 보스 방 화로(60층)의 밸브 문은 그 층 여분 열쇠(곁길 파수꾼 뒤 — 다 잡는 경로가 늘 얻는다)로 연다. 그 열쇠를 한 번만 쓰게 잰다:
+    #   일반 표는 덤을 세므로(extras_at) 그 열쇠가 뒤 금고의 룬이 된다 → 보스는 <b>켠 채</b>로.
+    #   탑의 법은 덤을 안 세므로 그 열쇠는 밸브에 쓴다 → 보스는 꺼진 채로(켠 채로 재면 버려도 되는 물약이 12 → 9, 문턱 10 아래).
+    # 화로 층(금고 층)은 두 표 다 꺼진 채다 — 그 층 열쇠는 계획 밖의 새 열쇠라 금고 셈에 안 들어 있다(furnace_mul).
+    boss_muls = boss_furnace_muls(ptable, monsters, start_level)
+    sim, sim_tower = lit_table(monsters, boss_muls), tower
+    if boss_muls:
+        print("      일반 표는 보스 방 화로를 켠 채로 잰다: " + ", ".join(f"{i}(x{m:.2f})" for i, m in sorted(boss_muls.items())))
+    ok, log, err = simulate_run(ptable, sim, start_state)
     if not ok:
         print(f"  [실패] {err}")
         return False
@@ -2508,10 +2585,16 @@ def build_all(dry_run=False):
     print(f"      왕좌 짝 균열 {len(RIFTS)}층: {', '.join(map(str, sorted(RIFTS)))}")
     print(f"      심층 얼음 미끄럼 {len(ICE)}층: " + ", ".join(f"{f}({len(c)}칸)" for f, c in sorted(ICE.items())))
     if FURNACES:
-        muls = {f: furnace_mul(ptable, monsters, start_level, f, ids, gid) for f, (_, ids, gid) in FURNACES.items()}
-        print(f"      용광로 화로 {len(FURNACES)}층: " + ", ".join(f"{f}(x{muls[f]:.2f}·{len(FURNACES[f][1])}마리)" for f in sorted(FURNACES)))
+        muls = {f: furnace_mul(ptable, monsters, start_level, f, ids, gid, lock) for f, (_, ids, gid, lock) in FURNACES.items()}
+        print(f"      용광로 화로 {len(FURNACES)}층: " + ", ".join(
+            f"{f}(x{muls[f]:.2f}·{len(FURNACES[f][1])}마리{'·문' if FURNACES[f][3] else ''})" for f in sorted(FURNACES))
+            + f" — '문' 은 밸브가 열쇠 문 뒤({sum(1 for v in FURNACES.values() if v[3])}층, 켠 값 {FURNACE_LIT_COST:.0%})")
     if os.environ.get("THESWORD_GIMMICK_DEBUG"):
         print("      (물살 시도)", dict(gimmicks.REASONS))
+    no_boss_furnace = [f for f in BOSS_FURNACE_FLOORS if f not in FURNACES or not FURNACES[f][3]]
+    if no_boss_furnace:
+        print(f"  [실패] 보스 방 화로가 안 들어갔다: {no_boss_furnace}층 — 완주 보장은 켠 보스로 쟀다(밸브 골방 자리가 없는 씨앗)")
+        return False
     if failures:
         print(f"  [실패] 레이아웃 생성 불가: {', '.join(failures)}")
         return False
@@ -2567,13 +2650,15 @@ def build_all(dry_run=False):
         return False
 
     print("[7/7] 나쁜 선택 재현 — 잘못 고르면 죽는가")
-    reserves = altar_reserves(ptable, monsters, log)
-    tower_reserves = altar_reserves(ptable, tower, log, extras=False)
-    if not check_bad_routes(ptable, monsters, start_state, reserves):
+    reserves = altar_reserves(ptable, sim, log)
+    tower_reserves = altar_reserves(ptable, sim_tower, log, extras=False)
+    if not check_bad_routes(ptable, sim, start_state, reserves):
         return False
-    if not check_tower(ptable, tower, start_state):
+    if not check_furnace_lit(ptable, monsters, start_state, start_level, boss_muls):
         return False
-    if not check_altar(ptable, [("일반", monsters, reserves, True), ("탑의 법", tower, tower_reserves, False)],
+    if not check_tower(ptable, sim_tower, start_state):
+        return False
+    if not check_altar(ptable, [("일반", sim, reserves, True), ("탑의 법", sim_tower, tower_reserves, False)],
                        start_state, log):
         return False
     report_breakpoints(ptable, monsters, start_level)
@@ -2598,7 +2683,7 @@ def build_all(dry_run=False):
     ICE.clear()
     emit_layouts(monsters, write=True)
     gimmicks.emit_cs(os.path.join(ROOT, "Assets", "@Scripts", "Data", "GeneratedGimmicks.cs"), WATER, RIFTS,
-                     {f: (c, furnace_mul(ptable, monsters, start_level, f, ids, gid), ids) for f, (c, ids, gid) in FURNACES.items()}, ICE)
+                     {f: (c, furnace_mul(ptable, monsters, start_level, f, ids, gid, lock), ids) for f, (c, ids, gid, lock) in FURNACES.items()}, ICE)
 
     # 레이아웃 CSV 를 쓴 "다음에" 돌려야 한다. MapBuilder 가 읽는 것은 이 JSON 이다.
     print("      MapData.json 생성 (CSV -> 런타임 오브젝트 배치)")

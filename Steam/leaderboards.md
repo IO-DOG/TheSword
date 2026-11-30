@@ -23,8 +23,8 @@
 
 | API Name | 규칙 | Sort Method | Display Type | Writes | Reads | Community Name |
 |---|---|---|---|---|---|---|
-| `LB_NORMAL_V5` | 보통 (`GameMode.Normal`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 보통 — 점수 (낮을수록 좋다) / Normal — Score (lower is better) |
-| `LB_TOWER_V5` | 탑의 법 (`GameMode.Tower`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 탑의 법 — 점수 / Tower's Law — Score |
+| `LB_NORMAL_V6` | 보통 (`GameMode.Normal`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 보통 — 점수 (낮을수록 좋다) / Normal — Score (lower is better) |
+| `LB_TOWER_V6` | 탑의 법 (`GameMode.Tower`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 탑의 법 — 점수 / Tower's Law — Score |
 
 - **Ascending**: 낮은 점수가 1위다(Steam: "For positional based leaderboards, use Ascending").
 - 올리기는 **KeepBest** — Steam 이 그 사람의 가장 좋은(낮은) 점수만 남긴다. 더 나쁜 판을 끝내도 기록이 나빠지지 않는다.
@@ -71,6 +71,7 @@
 - V2 → V3(2026-11-23): 지도 v2(챕터별 건축) + 갈림길, 탑의 법 몹 손실 0.004 내림. 앱이 아직 없어 Steamworks 에 만든 표는 없다 — V3 둘만 만든다.
 - V3 → V4(2026-11-24): 수로 16개 층에 물살·수문 레버, 왕좌 18개 층에 짝 균열(왕좌 층 다시 뽑음)·92층 물살. 용광로 19개 층에 풀무 화로·밸브. 출시 전이라 같은 날의 바뀜은 V4 하나로 묶었다.
 - V4 → V5(2026-11-26): 화로 밸브를 곁길 파수꾼 뒤로(오너 "화로는 옮겨") — 용광로 17개 층(41~59층 중 45·55 빼고) 지도가 바뀌고 화로는 11개 층(41·43·45·46·49·50·51·52·55·57·59). 앱이 아직 없어 V5 둘만 만든다.
+- V5 → V6(2026-11-30): 용광로 '금고냐 밸브냐'(오너 승인) — 금고가 있는 화로 층 10개(41·43·45·46·49·50·51·55·57·59)의 밸브를 열쇠 문 뒤 골방으로, 그 색 여분 열쇠를 곁길 파수꾼 뒤에, 60층 보스 방에 화로. 화로 배율 x1.03~1.08 → 켠 값이 최대 HP 의 25%(설계)가 되게.
 - 자세한 값의 순서를 바꿀 때도 올린다 — 한 표 안의 행들은 같은 형식이어야 한다.
 - 출시 전(Playtest)까지는 임시다(MASTER_PLAN §7) — 출시할 때 App Admin 에서 `_V1` 두 표를 지우고 같은 설정으로 다시 만들어 빈 표로 시작해도 된다.
 

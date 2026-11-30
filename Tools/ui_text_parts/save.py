@@ -1,6 +1,6 @@
 """Save failures and lost-progress guards shown to the player (ids 150-179, core/save block).
 
-C# constants: Define.SAVE_FAILED_PLAY / SAVE_DELETE_FAILED / VAULT_KEY_NEEDED. Same rules as battle.py: no newlines, ASCII commas or '^';
+C# constants: Define.SAVE_FAILED_PLAY / SAVE_DELETE_FAILED / VAULT_KEY_NEEDED / VALVE_KEY_NEEDED. Same rules as battle.py: no newlines, ASCII commas or '^';
 Korean and English stay inside the glyphs of both pixel fonts.
 """
 
@@ -21,6 +21,12 @@ TEXT = {
           "Floor {0} needs this key for a door. Open vaults with spare keys.",
           "この鍵を使うと{0}階の扉を開けられません。金庫は余った鍵で開けてください。",
           "用掉这把钥匙就打不开第{0}层的门了。金库请用多余的钥匙开。"),
+    # KeyInventory.TryUseKey: the furnace valve door (chapter 2, behind it only the valve lever) sits before the floor's own main
+    # doors - the key in hand may be the one a main door of that colour still needs. {0} = that floor's number.
+    153: ("이 열쇠를 쓰면 {0}층 문을 열 수 없습니다. 밸브 방은 남는 열쇠로 여세요.",
+          "Floor {0} needs this key for a door. Open the valve room with a spare key.",
+          "この鍵を使うと{0}階の扉を開けられません。バルブの部屋は余った鍵で開けてください。",
+          "用掉这把钥匙就打不开第{0}层的门了。风门间请用多余的钥匙开。"),
 }
 
 

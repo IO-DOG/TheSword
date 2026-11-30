@@ -595,6 +595,7 @@ public class UI_GameScene : UI_Scene
         else if (GameKeys.Down(KeyCode.V) && Managers.Game.PlayerData.IsContractedSword && CanOpenPanel())
         {
             GameSettings.ShowForecast = !GameSettings.ShowForecast;
+            PlayLog.ForecastToggled();
             ShowHint(Managers.GetString(GameSettings.ShowForecast ? ForecastUI.ForecastOn : ForecastUI.ForecastOff), 1.5f);
         }
         // 전투 중에는 아니다 — 패드 Y 는 I(가방)이자 2(철벽)라, 가방을 연 채 싸움에 들어가 철벽을 쓰면 같은 프레임에 가방이 닫혔다(11-21 리뷰).

@@ -70,6 +70,7 @@
 150,저장하지 못했습니다. 디스크 공간과 저장 폴더를 확인해 주세요. 지금 끄면 마지막 저장 뒤의 진행이 사라집니다.,Could not save. Check your free disk space and the save folder. Quitting now loses progress since the last save.,セーブできませんでした。ディスクの空き容量とセーブフォルダを確認してください。今終了すると最後のセーブ以降の進行が失われます。,无法保存。请检查磁盘剩余空间和存档文件夹。现在退出将丢失上次保存之后的进度。
 151,지난 저장을 지우지 못했습니다. 파일이 읽기 전용이거나 다른 프로그램이 쓰고 있습니다.,Could not clear the old save. The files may be read-only or in use by another program.,前のセーブを削除できませんでした。ファイルが読み取り専用か別のプログラムが使用中です。,无法删除旧存档。文件可能为只读或正被其他程序占用。
 152,이 열쇠를 쓰면 {0}층 문을 열 수 없습니다. 금고는 남는 열쇠로 여세요.,Floor {0} needs this key for a door. Open vaults with spare keys.,この鍵を使うと{0}階の扉を開けられません。金庫は余った鍵で開けてください。,用掉这把钥匙就打不开第{0}层的门了。金库请用多余的钥匙开。
+153,이 열쇠를 쓰면 {0}층 문을 열 수 없습니다. 밸브 방은 남는 열쇠로 여세요.,Floor {0} needs this key for a door. Open the valve room with a spare key.,この鍵を使うと{0}階の扉を開けられません。バルブの部屋は余った鍵で開けてください。,用掉这把钥匙就打不开第{0}层的门了。风门间请用多余的钥匙开。
 180,이 층 다시 시작,Restart floor,この階をやり直す,重新开始本层
 181,체크포인트,Checkpoints,チェックポイント,检查点
 182,타이틀로,Back to title,タイトルへ,返回标题
@@ -143,6 +144,7 @@
 293,균열: 한쪽을 밟으면 다른 쪽에 선다. 사이의 몬스터를 건너뛰면 체력은 아끼고 경험치는 못 받는다.,Rift: step into one and you stand at the other. Skipping the monster between saves HP but gives no EXP.,裂け目: 片方を踏めばもう片方に立つ。間の敵を飛ばせば体力は残るが経験値は入らない。,裂缝：踩进一边就站到另一边。跳过中间的怪物能省体力 但得不到经验。
 294,(멈춤),(stopped),(停止),(已停止)
 295,화로,Furnace,炉,火炉
+296,화로: 켜진 동안 그 방 몬스터(발밑 불빛)의 공격이 세다. 밸브는 문 안에 있다. 남는 열쇠로 연다.,Furnace: while lit the monsters in its room (glow at their feet) hit harder. The valve is behind a door. A spare key opens it.,炉: 燃えている間 その部屋の敵(足元の光)は攻撃が強い。バルブは扉の中にある。余った鍵で開ける。,火炉：燃着时 该房间的怪物(脚下发光)攻击更强。风门在门里面。用多余的钥匙开。
 300,방향키로 고른 뒤 Enter,Pick with the arrow keys then press Enter,方向キーで選んでからEnter,用方向键选择后按Enter
 301,지난 대사,Dialogue log,セリフ履歴,对话记录
 302,W S 넘기기  Enter 닫기,W S turn page  Enter close,W S ページ送り  Enter 閉じる,W S 翻页  Enter 关闭
@@ -2135,6 +2137,8 @@
 306761,놈들이 멈춤돌이네.\n누굴 먼저 베느냐가 설 자리를 바꿔.,So they're what stops me.\nWho I cut first changes where I can stand.,奴らが歯止めになるのか。\n誰を先に斬るかで立てる場所が変わる。,能拦住我的，就是那些家伙。\n先砍谁，决定我能站在哪。
 306800,균열 둘이 이어져 있어.\n밟으면 건너편으로 나오겠지.,Those two rifts are joined.\nStep in one and I suppose I come out at the other.,二つの裂け目が繋がっている。\n踏めば向こう側に出るんだろう。,两道裂缝是连着的。\n踩进去，大概就到另一头了。
 306801,사이의 놈은 건너뛰겠지.\n피는 아끼고^ 그만큼 덜 크고.,It skips the one in between.\nI keep my blood^ and grow that much less.,間の奴は飛ばすことになる。\n血は残るが、その分育たない。,中间那家伙就跳过去了。\n血省下了，也少长了那么多。
+306840,밸브가 문 안에 있군. 금고와 같은 색이다.\n남는 열쇠 하나로 둘 중 하나만 연다.,The valve sits behind a door. Same color as the vault.\nOne spare key opens one of them^ not both.,バルブは扉の中か。金庫と同じ色だ。\n余った鍵一本で開くのは片方だけ。,风门在门里面。和金库一个颜色。\n多余的钥匙只有一把，只能开一个。
+306841,불을 끄면 이 층이 싸지고^\n금고를 열면 끝까지 남는다. 숫자를 보자.,Kill the fire and this floor gets cheaper.\nOpen the vault and it stays with me. Check the numbers.,火を消せばこの階が安くなる。\n金庫を開ければ最後まで残る。数字を見よう。,灭了火，这一层就便宜。\n开了金库，能留到最后。先看数字。
 900000,평범한 오후.\n길드 게시판 앞.,An ordinary afternoon.\nIn front of the guild board.,ありふれた午後。\nギルドの掲示板の前。,平凡的午后。\n公会告示板前。
 900001,왁자한 길드 안^ 게시판 앞만 조용했다.\n낡은 의뢰 하나가 모험가의 눈에 걸렸다.,A rowdy guild. Only the board was quiet.\nAn old request hooked an adventurer.,騒がしい中、掲示板の前だけは静かだった。\n古い依頼がひとつ、冒険者の目に留まった。,喧闹的公会里，只有告示板前一片安静。\n一份陈旧的委托，勾住了冒险者的目光。
 900002,흠…\n[ 가브 마을에 떨어진 탑 조사 ],Hmm…\n[ Investigate Gabu's Fallen Tower ],ふむ…\n[ ガブ村に落ちた塔の調査 ],嗯……\n[ 调查坠落在加布村的塔 ]

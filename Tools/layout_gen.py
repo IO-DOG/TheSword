@@ -355,7 +355,10 @@ def door_roles(grid):
     doors = [(x, y) for y in range(len(grid)) for x in range(len(grid[y])) if grid[y][x].strip() in DOOR_CELLS]
     full = len(_flood_locked(grid, spawn, set()))
     main, vault, fork = [], [], []
+    valves = set(valve_doors(grid))
     for d in doors:
+        if d in valves:
+            continue                     # 밸브 문(용광로)은 금고가 아니다 — valve_doors 로 따로 묻는다
         r = _flood_locked(grid, spawn, {d})
         if up not in r:
             main.append(d)
@@ -366,9 +369,27 @@ def door_roles(grid):
     return main, vault, fork
 
 
+LEVER = "12"
+
+
+def valve_doors(grid):
+    """밸브 문(용광로의 '금고냐 밸브냐', 11-30) — 문 뒤가 레버 하나뿐인 막다른 칸인 문. 격자에서 직접 찾는다.
+    금고와 달리 앞 구역에 선다(화로 방보다 먼저 닿아야 한다). 그 층 큰길 열쇠로 여는 것은 게임이 막는다 —
+    KeyInventory.StrandedFloor 가 같은 층의 닫힌 큰길 문 몫을 남긴다. 그래서 check_vault_safe 는 이 문을 보지 않는다."""
+    out = []
+    for y in range(len(grid)):
+        for x in range(len(grid[y])):
+            if grid[y][x].strip() != LEVER:
+                continue
+            nb = [(x + dx, y + dy) for dx, dy in NEIGHBORS if _inside((x + dx, y + dy)) and _passable(grid, (x + dx, y + dy))]
+            if len(nb) == 1 and grid[nb[0][1]][nb[0][0]].strip() in DOOR_CELLS:
+                out.append(nb[0])
+    return out
+
+
 def vault_doors(grid, doors):
-    """큰길 문이 아닌 문 = 금고 문. 격자에서 직접 찾는다."""
-    main = set(doors or ())
+    """큰길 문도 밸브 문도 아닌 문 = 금고 문. 격자에서 직접 찾는다."""
+    main = set(doors or ()) | set(valve_doors(grid))
     return [(x, y) for y in range(len(grid)) for x in range(len(grid[y]))
             if grid[y][x].strip() in DOOR_CELLS and (x, y) not in main]
 

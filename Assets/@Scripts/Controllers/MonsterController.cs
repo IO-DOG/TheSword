@@ -20,6 +20,7 @@ public class MonsterController : MonoBehaviour
 
     /// <summary>이 자리의 몬스터가 이미 죽었는가. 죽는 연출이 도는 동안 다시 걸리지 않게.</summary>
     bool _dead = false;
+    public bool IsDead => _dead;
 
     public void MarkDead()
     {
