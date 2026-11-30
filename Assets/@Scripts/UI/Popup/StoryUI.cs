@@ -80,12 +80,23 @@ public static class StoryUI
     public static void BeginSkip() => Skipping = true;
     public static void EndSkip() => Skipping = false;
 
-    /// <summary>넘기기 입력 — Enter·Space·왼쪽 클릭 (건너뛰는 중이면 늘).</summary>
+    /// <summary>넘기기 입력 — Enter·Space·왼쪽 클릭 (건너뛰는 중이면 늘). 건너뛰기 표시(오른쪽 위)를 누른 클릭은 빼고 —
+    /// 그 클릭은 "길게 눌러 건너뛰기" 의 시작이라, 같은 클릭으로 대사까지 한 줄 넘어가면 처음 보는 장면의 줄을 하나 놓쳤다(11-30).</summary>
     public static bool NextPressed() =>
         Skipping || GameKeys.Down(KeyCode.Return) || GameKeys.Down(KeyCode.KeypadEnter)
-        || GameKeys.Down(KeyCode.Space) || Input.GetMouseButtonDown(0);
+        || GameKeys.Down(KeyCode.Space) || (Input.GetMouseButtonDown(0) && OverSkipHint() == false);
+
+    /// <summary>이 프레임에 건너뛰기 표시를 눌렀다 — 본 장면은 한 번 누르면 넘어간다(StoryDirector). 누른 채인지(SkipHintHeld)는
+    /// 판의 PointerDown 이 정하는데, 한 프레임 안에 떼는 짧은 클릭은 그것만으로는 놓쳤다.</summary>
+    public static bool SkipHintClicked => Input.GetMouseButtonDown(0) && OverSkipHint();
+
+    /// <summary>마우스가 건너뛰기 표시의 판 위에 있다(표시가 떠 있을 때만).</summary>
+    static bool OverSkipHint() =>
+        s_hintPlate != null && s_hint != null && s_hint.gameObject.activeInHierarchy
+        && RectTransformUtility.RectangleContainsScreenPoint(s_hintPlate, Input.mousePosition, null);
 
     static CanvasGroup s_hint;
+    static RectTransform s_hintPlate;
     static TMP_Text s_hintText;
     static RectTransform s_hintFill;
     static int s_hintId;
@@ -99,6 +110,7 @@ public static class StoryUI
         ReadPace = false;
         s_log.Clear();
         s_hint = null;
+        s_hintPlate = null;
         s_hintText = null;
         s_hintFill = null;
         s_hintId = 0;
@@ -154,6 +166,7 @@ public static class StoryUI
 
         Image plate = CodeUI.NewImage(go.transform, "Plate", null, new Color(0f, 0f, 0f, 0.55f));
         plate.raycastTarget = true;
+        s_hintPlate = plate.rectTransform;
         plate.gameObject.BindEvent(() => s_hintHeld = true, type: Define.UIEvent.PointerDown);
         plate.gameObject.BindEvent(() => s_hintHeld = false, type: Define.UIEvent.PointerUp);
         CodeUI.Place(plate.rectTransform, Vector2.one, Vector2.one, new Vector2(-32f, -28f), new Vector2(420f, 58f));
