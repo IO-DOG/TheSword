@@ -300,6 +300,10 @@ public class UI_StoryCardPopup : UI_Popup
             if (_autoTimer >= StoryUI.AutoHold(_text != null ? _text.textInfo.characterCount : 0))
                 _advance = true;
         }
+        else
+        {
+            _autoTimer = 0f;        // 자동 넘김이 멈춘 동안(창을 내렸다) 센 것을 버린다 — 돌아오면 이 카드를 처음부터 센다(UI_ConversationPopup 과 같다)
+        }
     }
     #endregion
 

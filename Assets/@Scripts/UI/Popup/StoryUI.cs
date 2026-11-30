@@ -40,7 +40,10 @@ public static class StoryUI
         ReadPace || AutoRead ? Mathf.Clamp(0.9f + 0.07f * characters, 1.4f, 7f) : AutoDelay;
     /// <summary>사람이 설정에서 켠 대사 자동 넘김(GameSettings.AutoAdvance). 봇의 Auto 와 달리 선택지는 고르지 않고 연출도 줄이지 않는다 —
     /// 다 보인 대사·카드만 읽을 만큼 머문 뒤 넘긴다. 누르면 평소처럼 바로 넘어간다.</summary>
-    public static bool AutoRead => Auto == false && GameSettings.AutoAdvance;
+    // 창을 내렸거나(알트탭) Steam 오버레이가 떠 있는 동안은 세지 않는다 — runInBackground 라 못 본 줄이 지나갔다(대사 중에는 메뉴도 안 열린다).
+    // 돌아오면 그 줄·카드의 머묾을 처음부터 다시 센다(대화 창·카드가 타이머를 0 으로 둔다). 에디터는 늘 센다. 창·오버레이 조건은 UI_EndingScene 의 기다림과 같다.
+    public static bool AutoRead => Auto == false && GameSettings.AutoAdvance
+                                   && (Application.isEditor || (Application.isFocused && SteamManager.OverlayActive == false));
 
     /// <summary>
     /// 지난 대사(11-28): 이번 실행에서 뜬 대사·바크를 최근 LogMax 줄까지 기억한다(화자, 글 — 뜰 때의 언어 그대로). 메뉴의 "지난 대사"
