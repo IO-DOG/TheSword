@@ -99,6 +99,10 @@ public static class BattleSkills
         if ((Kind)index == Kind.Guard && player.IsDefence)
             return false;
 
+        // 쓴 표시는 타격 앞에 — 죽이는 강타·흡혈의 쓰러짐 처리(UI_MonsterCard.Dead)에서 예외가 나도 스킬이 다시 쓸 수 있는 채로 남지 않게(12-01 통독 리뷰).
+        // Strike 에는 중간에 돌아가는 길이 없어 정상 흐름은 예전과 같다.
+        player.SkillsUsed |= 1 << index;
+        LastBattle.SkillsUsed = true;   // 이 싸움에서 썼다 — 업적(ACH_BOSS_BARE)이 읽는다. 전투를 열 때 지워진다(RecordStart)
         switch ((Kind)index)
         {
             case Kind.Smash:
@@ -118,8 +122,6 @@ public static class BattleSkills
                 break;
         }
 
-        player.SkillsUsed |= 1 << index;
-        LastBattle.SkillsUsed = true;   // 이 싸움에서 썼다 — 업적(ACH_BOSS_BARE)이 읽는다. 전투를 열 때 지워진다(RecordStart)
         // 어드레서블에 실재하는 키여야 한다. 없는 키를 주면 ResourceManager 가 null 을
         // 돌려주고 SoundManager 가 그 null 의 .length 를 읽어 예외를 던진다 —
         // 스킬을 부른 쪽(봇의 코루틴)이 통째로 죽는다.

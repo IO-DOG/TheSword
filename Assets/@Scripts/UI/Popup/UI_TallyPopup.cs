@@ -64,8 +64,18 @@ public class UI_TallyPopup : UI_Popup
     {
         UI_TallyPopup popup = new GameObject(nameof(UI_TallyPopup), typeof(RectTransform)).AddComponent<UI_TallyPopup>();
         Managers.UI.PushPopup(popup);
-        popup.Init();
-        popup.Build(stageId, stars, foretold, paid, par, score, best);
+        try
+        {
+            popup.Init();
+            popup.Build(stageId, stars, foretold, paid, par, score, best);
+        }
+        catch
+        {
+            // 반쯤 지은 창을 스택에 남기지 않는다 — 부른 쪽(SwordLedger.CoCloseBand)은 예외를 삼키고 계단을 잇는데, 남은 창이
+            // 맨 위에 서서 Enter·Esc 를 먹고 메뉴를 막았다(12-01 통독 리뷰).
+            Managers.UI.ClosePopupUI(popup);
+            throw;
+        }
         return popup;
     }
 
