@@ -799,12 +799,16 @@ public class PlayerController : MonoBehaviour
                 if (eq != null && eq.gameObject.activeInHierarchy)
                 {
                     eq.PickUp();
+                    _pickedThisStep = true;     // 광선 쪽과 같다 — 얼음 위에서는 주운 칸에 선다
                     continue;
                 }
 
                 ConsumableItem ci = Util.Find<ConsumableItem>(found[i].gameObject);
                 if (ci != null && ci.gameObject.activeInHierarchy && InNextCell(ci))
+                {
                     ci.PickUp();
+                    _pickedThisStep = true;
+                }
             }
         }
 
