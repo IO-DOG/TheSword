@@ -120,7 +120,7 @@ public static class SwordLedger
     /// <summary>판 점수 round(1000·Paid/Par), 낮을수록 좋다. 기준이 없으면 0(점수 없음).</summary>
     public static int Score(LedgerState l) => l != null && l.Par > 0 ? (int)Math.Round(1000.0 * l.Paid / l.Par) : 0;
 
-    // 이긴 싸움의 값. 잃은 HP 는 전투창의 건너뛰기 요약(UI_BattlePopup.ShowSummary)·봇의 예측 대조와 같은 셈이다 —
+    // 이긴 싸움의 값. 잃은 HP 는 봇의 예측 대조(AutoPlayer.CompareForecast)와 같은 셈이다 —
     // 이겨서 레벨이 오르면 지금 체력도 같이 늘므로(GameManager.LevelUp) 그 몫을 되돌려 센다.
     static void OnBattleEnded(int monsterId, bool won)
     {

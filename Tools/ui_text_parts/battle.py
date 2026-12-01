@@ -1,6 +1,6 @@
-"""Battle speed and skip: settings row, battle-window hints, skip summary (ids 350-379).
+"""Battle speed and skip: settings row, battle-window hints (ids 350-379).
 
-C# constants: UI_SettingPopup (350-351) and UI_BattlePopup (352-356).
+C# constants: UI_SettingPopup (350-351) and UI_BattlePopup (352, 353, 356 — 354/355 the skip summary was removed 12-01).
 Same rules as forecast.py: no newlines, commas or '^'; Korean and English stay inside the glyphs of
 both pixel fonts (DNFBitBitv2 SDF, Silver SDF) - no middle dot, em dash, minus sign or multiplication sign.
 """
@@ -12,9 +12,6 @@ TEXT = {
     # UI_BattlePopup: above the skill bar (always) / the skip button (only when the fight can be skipped)
     352: ("Space 길게: 8배속", "Hold Space: 8x speed", "Space 長押し: 8倍速", "按住 Space: 8倍速"),
     353: ("Tab: 건너뛰기", "Tab: Skip", "Tab: スキップ", "Tab: 跳过"),
-    # skip summary: {0} = HP paid in this fight / HP the forecast said
-    354: ("체력 -{0}", "HP -{0}", "体力 -{0}", "生命 -{0}"),
-    355: ("예측 -{0}", "Forecast -{0}", "予測 -{0}", "预测 -{0}"),
     # once, the first fight that can be skipped
     356: ("이제 Tab 으로 전투를 건너뛸 수 있습니다. 결과는 예측 그대로입니다.",
           "You can now skip fights with Tab. The result is exactly as forecast.",

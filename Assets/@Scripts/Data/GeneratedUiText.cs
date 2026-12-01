@@ -19,8 +19,6 @@ public static class GeneratedUiText
             case 351: return new[] { "{0}x", "{0}배속", "{0}x", "{0}倍速", "{0}倍速" }[language >= 0 && language <= 4 ? language : 0];
             case 352: return new[] { "Hold Space: 8x speed", "Space 길게: 8배속", "Hold Space: 8x speed", "Space 長押し: 8倍速", "按住 Space: 8倍速" }[language >= 0 && language <= 4 ? language : 0];
             case 353: return new[] { "Tab: Skip", "Tab: 건너뛰기", "Tab: Skip", "Tab: スキップ", "Tab: 跳过" }[language >= 0 && language <= 4 ? language : 0];
-            case 354: return new[] { "HP -{0}", "체력 -{0}", "HP -{0}", "体力 -{0}", "生命 -{0}" }[language >= 0 && language <= 4 ? language : 0];
-            case 355: return new[] { "Forecast -{0}", "예측 -{0}", "Forecast -{0}", "予測 -{0}", "预测 -{0}" }[language >= 0 && language <= 4 ? language : 0];
             case 356: return new[] { "You can now skip fights with Tab. The result is exactly as forecast.", "이제 Tab 으로 전투를 건너뛸 수 있습니다. 결과는 예측 그대로입니다.", "You can now skip fights with Tab. The result is exactly as forecast.", "これからはTabで戦闘をスキップできます。結果は予測どおりです。", "现在可以按 Tab 跳过战斗。结果与预测完全一致。" }[language >= 0 && language <= 4 ? language : 0];
             case 630: return new[] { "Fonts", "글꼴", "Fonts", "フォント", "字体" }[language >= 0 && language <= 4 ? language : 0];
             case 631: return new[] { "Silver by Poppy Works (CC BY 4.0)", "Silver - Poppy Works (CC BY 4.0)", "Silver by Poppy Works (CC BY 4.0)", "Silver - Poppy Works (CC BY 4.0)", "Silver - Poppy Works (CC BY 4.0)" }[language >= 0 && language <= 4 ? language : 0];

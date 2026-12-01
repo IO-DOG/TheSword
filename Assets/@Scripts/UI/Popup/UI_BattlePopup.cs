@@ -25,7 +25,7 @@ public class UI_BattlePopup : UI_Popup
     // 스킬 이름 (Tools/ui_text_parts/ui.py). BattleSkills.Kind 순서 — 강타·철벽·흡혈.
     public static readonly int[] SkillTextIds = { 191, 192, 193 };
     // 배속·건너뛰기 문구 (Tools/ui_text_parts/battle.py)
-    const int HoldHintText = 352, SkipText = 353, PaidText = 354, ForetoldText = 355, SkipToldText = 356;
+    const int HoldHintText = 352, SkipText = 353, SkipToldText = 356;
 
     // 카드 배율. 카드는 이 창 캔버스의 자식이라 캔버스가 이미 화면 높이(1080 기준)만큼 늘고 준다. 예전에는 여기서
     // 화면 폭·높이를 한 번 더 곱해서(창 모드 8, 전체 화면 4.5) 두 번 커졌다 — 1280x720 창에서는 스킬 막대가 카드
@@ -42,7 +42,6 @@ public class UI_BattlePopup : UI_Popup
     static void ResetHold() => s_holdByMouse = false;
     // 건너뛰기가 끝나지 않는 싸움(둘 다 상대를 못 깎는다)을 붙잡고 영영 돌지 않게 하는 마개. 예측(BattleForecast)과 같은 600초.
     const float MaxSkipSeconds = 600f;
-    const float SummarySeconds = 0.5f;          // 건너뛴 싸움의 값을 보여 주고 창이 닫히기까지
     const float HitStopSeconds = 0.07f;         // 치명타 한 대에 전투 시계를 세우는 실시간
     // 치명타 소리(대역): 평타 소리를 낮게 — 무거운 한 대. 치명타에는 카드가 평타 소리를 내지 않는다(UI_PlayerCard.PresentAttack).
     // 효과음 소스가 하나라 높이는 나중에 튼 소리를 따른다 — 평타에 얹으면 같은 높이로 두 번 날 뿐이라 바꿔 낸다.
@@ -325,35 +324,6 @@ public class UI_BattlePopup : UI_Popup
             .OnStart(() => PlayerPrefs.SetInt(SkipToldPref, 1));
     }
 
-    // 건너뛴 싸움의 값: 크게 "체력 -31", 밑에 예측. 창이 닫힐 때(SummarySeconds 뒤) 같이 사라진다.
-    void ShowSummary()
-    {
-        GameManager.CurPlayerData p = Managers.Game.PlayerData;
-        // 레벨이 오르면 최대 체력과 함께 지금 체력도 는다(GameManager.LevelUp) — 그 몫은 싸움에서 잃은 것이 아니다.
-        // 봇의 예측 대조(AutoPlayer.CompareForecast)와 같은 셈이다.
-        int paid = Mathf.Max(0, Mathf.RoundToInt(LastBattle.HpBefore - p.CurHP + (p.MaxHP - LastBattle.MaxHp)));
-        TMP_FontAsset font = CodeUI.NumberFont;
-
-        RectTransform box = CodeUI.Place(CodeUI.NewRect(transform, "SkipSummary"),
-            new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(640f, 200f));
-        CodeUI.Stretch(CodeUI.NewImage(box, "Band", null, new Color(0f, 0f, 0f, 0.6f)).rectTransform);
-
-        TextMeshProUGUI big = CodeUI.NewText(box, "Paid", font, 96f, Util.HexToColor("FF3E3E"), TextAlignmentOptions.Center);
-        big.fontSharedMaterial = CodeUI.Outlined(font, 0.3f);
-        CodeUI.Place(big.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -16f), new Vector2(640f, 112f));
-        CodeUI.Fit(big, 48f).text = string.Format(Managers.GetString(PaidText), paid);
-
-        if (LastBattle.Foretold >= 0)
-        {
-            TextMeshProUGUI small = CodeUI.NewText(box, "Foretold", font, 40f, Soft, TextAlignmentOptions.Center);
-            small.fontSharedMaterial = CodeUI.Outlined(font, 0.2f);
-            CodeUI.Place(small.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(640f, 52f));
-            CodeUI.Fit(small, 20f).text = string.Format(Managers.GetString(ForetoldText), LastBattle.Foretold);
-        }
-
-        box.localScale = Vector3.one * 0.7f;
-        box.DOScale(1f, 0.12f).SetEase(Ease.OutBack).SetLink(box.gameObject);
-    }
     #endregion
 
     /// <summary>전투 중 액티브 스킬 입력. 1 강타 / 2 철벽 / 3 흡혈. Tab 은 건너뛰기.
@@ -461,12 +431,12 @@ public class UI_BattlePopup : UI_Popup
         }
 
         LastBattle.Skipped = true;
-        // 써 봤으면 알린 것이다 — 값(ShowSummary)이 예측과 나란히 뜬다. 안 적으면 늘 곧바로 건너뛰는 사람에게 띠가 매번 번쩍인다.
+        // 써 봤으면 알린 것이다 — 안 적으면 늘 곧바로 건너뛰는 사람에게 띠가 매번 번쩍인다.
+        // 건너뛴 싸움의 값("체력 -N / 예측 -N" 띠)은 12-01 오너 "진짜 별로로 보여. 없애" 로 뺐다 — 값은 HUD 체력과 맵 위 예측이 이미 말한다.
         if (GameEvents.IsAutoPlaying == false)
             PlayerPrefs.SetInt(SkipToldPref, 1);
         playerCard.Refresh();
         monsterCard.Refresh();
-        ShowSummary();
     }
 
     // 전투창은 화면을 불투명한 스크린샷 배경(BGImage)으로 덮는다 — 그동안 월드를 그리지 않는다(cullingMask 0). 한 판의 3분의 1 이
@@ -506,9 +476,7 @@ public class UI_BattlePopup : UI_Popup
     {
         if (_ending) return;
         _ending = true;
-        // 건너뛰었으면 값(ShowSummary)을 읽을 만큼 더 둔다. Skip 이 끝까지 돌리는 도중에 여기로 온다.
-        float closeTime = _skipping ? SummarySeconds : 0.3f;
-        StartCoroutine(CoBattleEnd(closeTime));
+        StartCoroutine(CoBattleEnd(0.3f));
     }
 
     IEnumerator CoBattleEnd(float time)
