@@ -581,8 +581,18 @@ def slide_reach(grid, ice, start, alive):
     return seen
 
 
+def keyless_doors_closed(grid):
+    """그 층에 열쇠가 하나도 없는 색의 문을 벽으로 바꾼 격자 — validate_layout 처럼 닫힌 채로 둔다(12-01).
+    갈림길 short 층은 노랑 열쇠가 없어 정예 길로 돈다. 문을 다 연 것으로 재던 때는 72층 얼음 방이 그 정예 길목(북쪽 출구)을
+    막아도 몰랐다 — 방 안에 그 출구 줄에 멈춰 설 자리가 없어 노랑 열쇠 없이는 그 층을 못 넘었다(봇이 71↔72층을 오갔다)."""
+    keys = {KEYS.index(v) for r in grid for v in (c.strip().rstrip("~") for c in r) if v in KEYS}
+    return [["W" if (v.strip() in ("3", "4", "5", "6", "7", "8") and (int(v.strip()) - 3) % 3 not in keys) else v for v in r] for r in grid]
+
+
 def check_ice(grid, ice):
-    """얼음이 있어도 다 잡고 다 줍고 계단에 닿는가, 갇히는 칸은 없는가(몬스터는 닿는 대로 잡아 가며 잰다). 빈 목록이면 정상."""
+    """얼음이 있어도 다 잡고 다 줍고 계단에 닿는가, 갇히는 칸은 없는가(몬스터는 닿는 대로 잡아 가며 잰다). 빈 목록이면 정상.
+    문은 그 색 열쇠가 층에 있으면 연 것으로, 없으면 닫힌 것(벽)으로 친다(keyless_doors_closed)."""
+    grid0, grid = grid, keyless_doors_closed(grid)
     s = _spawn(grid)
     mobs = {q for y, r in enumerate(grid) for x, v in enumerate(r) for q in [(x, y)] if v.startswith(("M_", "B_"))}
     alive = set(mobs)
@@ -630,7 +640,88 @@ def check_ice(grid, ice):
         if s not in slide_reach(grid, ice, c, set()):
             issues.append(f"{c} 에서 돌아오지 못한다(갇힌다)")
             break
+    if not issues:
+        # 열쇠를 아는 셈은 원래 격자로 — 그 층에 열쇠가 없는 색(갈림길 short 층의 노랑)은 앞층에서 들고 온 하나로 열 수도 있어 둘 다 잰다
+        keyless = sorted({(int(v) - 3) % 3 for r in grid0 for v in (c.strip() for c in r) if v in ("3", "4", "5", "6", "7", "8")}
+                         - {KEYS.index(_cell(grid0, (x, y))) for y, r in enumerate(grid0) for x in range(len(r)) if _cell(grid0, (x, y)) in KEYS})
+        for carry in ({}, {c: 1 for c in keyless}) if keyless else ({},):
+            trap = ice_trap(grid0, ice, carry)
+            if trap:
+                issues.append(trap)
+                break
     return issues
+
+
+ICE_STATE_CAP = 200_000
+
+
+def ice_trap(grid, ice, carry=None):
+    """어떤 순서로 잡고 줍고 문을 열든 다 잡고 다 줍는 데로 돌아갈 수 있는가 — (자리, 살아 있는 몬스터, 주운 것, 연 문) 상태를 다 훑는다.
+    12-01 오너 "필요하면 고쳐야지": 얼음 위 물건은 줍기 전엔 멈춤돌이고 주우면 사라진다. 위의 검사는 물건을 늘 있는 멈춤돌로 놓고 재서,
+    66·72·78층에서 어떤 물건을 먼저 주우면 그 방에 못 돌아오거나 남은 몬스터·물건에 영영 못 닿는 자리(78층은 계단 구석)를 못 봤다.
+    문은 그 색 열쇠를 쥐었을 때만 열린다(닫힌 문 앞에서는 미끄럼이 선다 — 게임의 SlideStopMask). 열쇠는 그 칸에 서면 줍는다. carry 는 앞층에서
+    들고 온 열쇠 {색: 수} — 77층은 노랑 열쇠가 노랑 문 뒤 얼음 위에 있어, 문을 다 연 것으로 재던 때는 그 열쇠를 영영 못 줍는 것을 못 봤다(리뷰).
+    갇히는 상태가 있으면 그 설명, 없으면 None. 상태가 너무 많으면 못 쟀다고 보고 거른다."""
+    carry = carry or {}
+    spawn = _spawn(grid)
+    cells = {(x, y): _cell(grid, (x, y)) for y, r in enumerate(grid) for x in range(len(r))}
+    mobs = frozenset(c for c, v in cells.items() if v and v.startswith(("M_", "B_")))
+    items = frozenset(c for c in ice if (cells.get(c) or "").startswith(("I_", "E_")))
+    keys = {c: KEYS.index(v) for c, v in cells.items() if v in KEYS}
+    doors = {c: (int(v) - 3) % 3 for c, v in cells.items() if v in ("3", "4", "5", "6", "7", "8")}
+    track = items | frozenset(keys)
+
+    def held(taken, opened, col):
+        return carry.get(col, 0) + sum(1 for k in taken if keys.get(k) == col) - sum(1 for d in opened if doors[d] == col)
+
+    def free(p, alive, opened):
+        return _walk(cells.get(p)) and p not in alive and (p not in doors or p in opened)
+
+    def moves(pos, alive, taken, opened):
+        for dx, dy in DIRS:
+            n = (pos[0] + dx, pos[1] + dy)
+            if n in doors and n not in opened:
+                if held(taken, opened, doors[n]) > 0:
+                    yield pos, taken, opened | {n}
+                continue
+            if not free(n, alive, opened):
+                continue
+            p = n
+            if n in ice and not (n in items and n not in taken):
+                while True:
+                    m = (p[0] + dx, p[1] + dy)
+                    if not free(m, alive, opened):
+                        break
+                    p = m
+                    if (m in items and m not in taken) or m not in ice:
+                        break
+            yield p, taken | ({p} & track), opened
+
+    start = (spawn, mobs, frozenset({spawn} & track), frozenset())
+    seen, back, q = {start}, collections.defaultdict(list), collections.deque([start])
+    while q:
+        st = q.popleft()
+        pos, alive, taken, opened = st
+        nxt = [(pos, alive - {m}, taken, opened) for m in alive if abs(m[0] - pos[0]) + abs(m[1] - pos[1]) == 1]
+        nxt += [(d, alive, t2, o2) for d, t2, o2 in moves(pos, alive, taken, opened)]
+        for s2 in nxt:
+            back[s2].append(st)
+            if s2 not in seen:
+                seen.add(s2); q.append(s2)
+                if len(seen) > ICE_STATE_CAP:
+                    return f"얼음 상태가 {ICE_STATE_CAP} 를 넘어 못 쟀다"
+    good = {s for s in seen if not s[1] and s[2] >= items}
+    q = collections.deque(good)
+    while q:
+        for p in back[q.popleft()]:
+            if p not in good:
+                good.add(p); q.append(p)
+    bad = [s for s in seen if s not in good]
+    if not bad:
+        return None
+    b = max(bad, key=lambda s: (len(s[1]), -len(s[2])))
+    return (f"얼음 함정 {len(bad)}/{len(seen)} 상태(들고 온 열쇠 {carry or '없음'}) — 예: {b[0]} 에 서서 몬스터 {len(b[1])} 남고 "
+            f"주운 것 {sorted(b[2])}")
 
 
 def place_ice(grid, elite_code=None):
@@ -652,6 +743,8 @@ def place_ice(grid, elite_code=None):
         ice -= {q for q in ice if any(_cell(grid, (q[0] + dx, q[1] + dy)) in ("11", "14", "15", "16") for dx, dy in DIRS)}
         if len(ice) < 10:
             continue
+        if any(grid[q[1]][q[0]].strip().endswith("~") for q in ice):
+            continue    # 둘 중 하나는 하나를 주우면 짝이 사라진다 — ice_trap 은 그것을 모른다(지금은 얼음 위에 없다)
         stop = sum(1 for q in comp if _cell(grid, q).startswith("M_"))
         items = sum(1 for q in ice if _cell(grid, q).startswith("I_"))
         if check_ice(grid, ice):

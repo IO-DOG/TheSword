@@ -23,8 +23,8 @@
 
 | API Name | 규칙 | Sort Method | Display Type | Writes | Reads | Community Name |
 |---|---|---|---|---|---|---|
-| `LB_NORMAL_V6` | 보통 (`GameMode.Normal`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 보통 — 점수 (낮을수록 좋다) / Normal — Score (lower is better) |
-| `LB_TOWER_V6` | 탑의 법 (`GameMode.Tower`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 탑의 법 — 점수 / Tower's Law — Score |
+| `LB_NORMAL_V7` | 보통 (`GameMode.Normal`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 보통 — 점수 (낮을수록 좋다) / Normal — Score (lower is better) |
+| `LB_TOWER_V7` | 탑의 법 (`GameMode.Tower`) | **Ascending** | **Numeric** | Trusted 끔 | Friends 끔 | 탑의 법 — 점수 / Tower's Law — Score |
 
 - **Ascending**: 낮은 점수가 1위다(Steam: "For positional based leaderboards, use Ascending").
 - 올리기는 **KeepBest** — Steam 이 그 사람의 가장 좋은(낮은) 점수만 남긴다. 더 나쁜 판을 끝내도 기록이 나빠지지 않는다.
@@ -73,12 +73,13 @@
 - V4 → V5(2026-11-26): 화로 밸브를 곁길 파수꾼 뒤로(오너 "화로는 옮겨") — 용광로 17개 층(41~59층 중 45·55 빼고) 지도가 바뀌고 화로는 11개 층(41·43·45·46·49·50·51·52·55·57·59). 앱이 아직 없어 V5 둘만 만든다.
 - 미전송 점수(PlayerPrefs `STEAM_PENDING_SCORE`)는 적을 때의 표 이름을 들고 있다 — 지금 표 둘이 아니면 올리지 않고 버린다(`SteamHooks.UploadPending`, 12-01). 옛 지도의 점수가 새 표에 섞이지 않게.
 - V5 → V6(2026-11-30): 용광로 '금고냐 밸브냐'(오너 승인) — 금고가 있는 화로 층 10개(41·43·45·46·49·50·51·55·57·59)의 밸브를 열쇠 문 뒤 골방으로, 그 색 여분 열쇠를 곁길 파수꾼 뒤에, 60층 보스 방에 화로. 화로 배율 x1.03~1.08 → 켠 값이 최대 HP 의 25%(설계)가 되게.
+- V6 → V7(2026-12-01): 심층 얼음 방 세 층을 고쳤다(66·77·78층은 다른 방으로, 72층은 얼음 없음) — 얼음 위 물건을 줍는 순서에 따라 그 방에 못 돌아오거나 남은 몬스터에 못 닿는 함정이 있었다(오너 "필요하면 고쳐야지"). 지도 CSV·MapData 는 그대로, `GeneratedGimmicks.Ice` 만 바뀌었다.
 - 자세한 값의 순서를 바꿀 때도 올린다 — 한 표 안의 행들은 같은 형식이어야 한다.
 - 출시 전(Playtest)까지는 임시다(MASTER_PLAN §7) — 출시할 때 App Admin 에서 그때의 `_V` 두 표를 지우고 같은 설정으로 다시 만들어 빈 표로 시작해도 된다.
 
 ## 시험
 
-- Steam 을 켠 채 에디터·개발 빌드로 한 판을 끝낸다(아직 점수를 내지 않은 판의 100층 입구 체크포인트에서 이어 해도 된다). 로그: `[Steam] 순위표 LB_NORMAL_V6 점수 874 (바뀜 True, 순위 1)`, 그 뒤 PlayerPrefs 의
+- Steam 을 켠 채 에디터·개발 빌드로 한 판을 끝낸다(아직 점수를 내지 않은 판의 100층 입구 체크포인트에서 이어 해도 된다). 로그: `[Steam] 순위표 LB_NORMAL_V7 점수 874 (바뀜 True, 순위 1)`, 그 뒤 PlayerPrefs 의
   `STEAM_PENDING_SCORE` 가 없다. 못 올리면 "찾지 못했다" / "올리지 못했다 — 다음 씬에서 다시" 가 찍히고 그 값이 남는다.
 - 꺼져도 남는지: 점수가 난 뒤 결말을 고르기 전에 게임을 끈다 → `STEAM_PENDING_SCORE` 가 남아 있다 → 다시 켜면 타이틀에서 올라가고
   (결말 칸 0) 값이 지워진다. Steam 을 끈 채 끝낸 판도 같다.
@@ -86,5 +87,5 @@
 - 내 점수: Steam 커뮤니티의 게임 허브 → 순위표(Community Name 을 넣은 뒤), 또는 Web API
   `ISteamLeaderboards/GetLeaderboardEntries/v1` (파트너 키).
 - 봇 한 판(`PlaythroughRecorder`) 뒤에는 표에 아무것도 없어야 한다.
-- 시험 기록이 진짜 표에 남지 않게: 시험은 지금 표 이름(`_V6`)이 아니라 시험용 이름(예: `LB_TEST`)으로 코드를 잠깐 바꿔 하고, 끝나면 App Admin 에서 그 표를 지운다.
+- 시험 기록이 진짜 표에 남지 않게: 시험은 지금 표 이름(`_V7`)이 아니라 시험용 이름(예: `LB_TEST`)으로 코드를 잠깐 바꿔 하고, 끝나면 App Admin 에서 그 표를 지운다.
   (`reset_all_stats` 는 통계·업적만 지운다고 알려져 있다 — 순위표 기록이 같이 지워지는지는 확인하지 않았다.)

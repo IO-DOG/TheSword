@@ -210,7 +210,7 @@ Unity.exe -quit -batchmode -nographics -projectPath . -executeMethod GameBuild.W
   서로 맞는지 본다.
 - **Shift 를 전투 키로 쓰지 않는다.** Shift+Tab 은 Steam 오버레이라 가속(Shift)과 건너뛰기(Tab)가 겹쳤다.
   가속은 Space 만, Deck 은 R2 → Space.
-- 업적 20개(`Steam/achievements.csv`)·통계 4·Rich Presence(`mode` normal/tower)·순위표 `LB_NORMAL_V6`/`LB_TOWER_V6`
+- 업적 20개(`Steam/achievements.csv`)·통계 4·Rich Presence(`mode` normal/tower)·순위표 `LB_NORMAL_V7`/`LB_TOWER_V7`
   (오름차순, 최고만). 점수는 받자마자 PlayerPrefs `STEAM_PENDING_SCORE` 에 적고 Steam 이 받았다고 할 때 지운다 —
   Steam 없이 끝낸 판도 다음에 붙을 때 올라간다. 콘텐츠 판(MapData)을 바꾸면 `_V` 를 올린다.
 - **체험판**은 `GameBuild.WindowsDemo`(→ `Build/WindowsDemo`)가 `DEMO` 정의를 그 빌드에만 얹어 굽는다(플레이어 설정은
@@ -769,7 +769,7 @@ python validate_content.py            # 산출물 검증 (Unity 없이 실행 �
 지도 CSV 에는 레버 한 칸만 더하고, 물살 칸·방향은 `GeneratedGimmicks.cs`(생성기가 굽는다)에 둔다 — CSV 셀 코드를 읽는 곳이 수십 곳이라 새 코드를 안 만들었다.
 걸음(`PlayerController.CurrentBlocks`)·클릭 이동·봇(`PathMover.Flood`)이 같은 `FloorCurrents.Blocks` 를 본다. 레버 상태는 `LeverActiveDic`(체크포인트에 남는다) 그대로. 수문 레버 위에는 흐르는 동안 물방울 표지(11-26 — 화로 밸브와 같은 레버 그림이라 어느 것인지 안 보였다).
 생성기는 수로 층에서 물살이 안 들어가는 씨앗이면 `WATER_TRIES` 번 더 뽑고, 고친 격자도 층 검사 전부를 다시 지나야 한다(`gimmicks.add_water` 의 `floor_ok`).
-장식 굽기(`MapDecoSetup`)는 물살 칸에 바닥 장식을 두지 않는다(균열·화로·얼음 칸도 — `validate_content` 가 구운 장식을 `GeneratedGimmicks.cs` 와 대조한다, 11-25). 물살 칸이 바뀌면 순위표 `_V` 를 올린다(지금 V6).
+장식 굽기(`MapDecoSetup`)는 물살 칸에 바닥 장식을 두지 않는다(균열·화로·얼음 칸도 — `validate_content` 가 구운 장식을 `GeneratedGimmicks.cs` 와 대조한다, 11-25). 물살 칸이 바뀌면 순위표 `_V` 를 올린다(지금 V7 — 12-01 얼음 함정으로 66·72·78층 얼음 방을 옮겨 V6 → V7).
 **왕좌의 짝 균열(같은 날).** 왕좌(81~99층) 18개 층에 보라 균열 두 칸 — 한쪽에 들어서면 다른 쪽에 선다(`FloorRifts`, 균열 칸 자체에는 서지 않는다).
 두 칸은 문을 벽으로 친 그래프에서 관문 몬스터 하나만 사이에 둔다(`gimmicks.place_rift` — 문은 건너뛰지 않는다, 열쇠 셈). 그놈을 건너뛰면 지금 HP 를 아끼고 경험치(층 레벨업 몫의 약 1/5)를 못 받는다.
 완주 보장은 균열을 안 쓰는 길로 잰다(관문 수 검사는 CSV 만 본다). `PathMover.Flood` 가 균열을 순간이동 간선으로 재고(`_via` — 첫걸음은 균열 칸 쪽), 걸음은 `PlayerController.RiftJump`
@@ -803,10 +803,10 @@ python validate_content.py            # 산출물 검증 (Unity 없이 실행 �
 - **열쇠를 쓰기 전에 두 쪽을 나란히 본다**(12-01 오너): 켜진 화로 방 몬스터의 툴팁(마우스·패드)에 지금 값 아래 "화로를 끄면 -N"(`BattleForecast.Unlit` — 같은 전투 시계, 배율만 뺀다)과, 이 층 밸브 문·금고가 닫혀 있으면 "같은 열쇠로 금고: 최대 체력 +93"(금고 안 크기 룬 — `UI_MonsterInfo.VaultRune`). 41층 임프 −30 / 끄면 −11, 60층 나방 −709 / −415.
 - 처음 밸브 문 앞에 서면 두 줄(`mechanic_first:valve_door`), 도감 '이 층' 줄은 296("밸브는 문 안에 있다"). 봇은 이런 층에서 밸브를 닿는 대로 먼저 잠근다(`AutoPlayer` — 문은 남는 열쇠가 있을 때만 길이 난다).
 - 안 바뀐 것: 챕터 1·2 의 몹 한 판 2%·물약 넘침. 그것은 `MOB_HP_LOSS` 라는 다른 손잡이다(재미 검증 v2 6.7).
-**심층의 얼음 미끄럼(같은 날).** 심층(61~79층) 19개 층 — 방 하나의 빈 바닥·물건 칸이 얼음이다(`FloorIce`, 지도 CSV 는 안 바뀐다). 얼음 칸에 들어서면 막힐 때까지
+**심층의 얼음 미끄럼(같은 날).** 심층(61~79층, 72층 빼고) 18개 층 — 방 하나의 빈 바닥·물건 칸이 얼음이다(`FloorIce`, 지도 CSV 는 안 바뀐다). 얼음 칸에 들어서면 막힐 때까지
 같은 방향으로 미끄러진다: 벽·몬스터·문·레버·계단 앞에서는 건드리지 않고 서고(미끄러지다 부딪혀 싸움이 열리지 않는다), 물건 칸에서는 주우며 서고, 얼음이 아닌 바닥에 닿으면 거기 선다.
 몬스터가 멈춤돌이라 잡는 순서가 설 자리를 바꾼다. 생성기(`gimmicks.check_ice`)가 "닿는 대로 잡아 가며 다 잡고 다 줍고 계단에 닿고, 어디서든 시작점으로 돌아온다" 를 미끄럼 규칙으로 재서
-통과한 방만 고른다. 걸음은 `PlayerController.SlideOn`(걸음을 마칠 때 이어 간다, `_sliding` 이면 `SlideBlocked` 가 막힌 칸에서 선다), 길찾기는 `PathMover.Flood` 가 미끄럼 끝 칸을 간선으로 잰다
+통과한 방만 고른다. **줍는 순서도 잰다**(`gimmicks.ice_trap`, 12-01 오너 "필요하면 고쳐야지") — 얼음 위 물건은 줍기 전엔 멈춤돌이고 주우면 사라져서, 66·72·78층은 어떤 물건을 먼저 주우면 그 방에 못 돌아오거나 남은 몬스터에 영영 못 닿았다(78층은 계단 구석에 갇힘). (자리, 살아 있는 몬스터, 주운 얼음 물건) 상태를 다 훑어 어느 상태에서든 "다 잡고 다 주운" 상태로 갈 수 있어야 한다 — 66·77·78층은 얼음이 다른 방으로 옮겨졌고, 72층은 얼음이 없어졌다(지도는 그대로, 순위표 V7). 1초 안. **문은 그 색 열쇠를 쥐었을 때만 열린다**(상태에 연 문과 주운 열쇠를 싣는다. 열쇠가 없는 색은 앞층에서 하나 들고 온 경우도 잰다 — 77층은 노랑 열쇠가 노랑 문 뒤 얼음 위에 있어, 문을 열기 전엔 방 안에 설 자리가 없어 그 열쇠를 영영 못 주웠다. 나머지 검사는 `keyless_doors_closed` — 다 연 것으로 재던 첫 고침에서 72층 새 얼음 방이 갈림길 정예 길목(북쪽 출구)을 막았는데 통과했다. 그 방 안에는 출구 줄에 멈춰 설 자리가 없어, 노랑 열쇠 없이는 층을 못 넘고 봇이 71↔72층을 오갔다). 얼음 자리를 고치면 그 챕터를 봇으로 지나 본다. 걸음은 `PlayerController.SlideOn`(걸음을 마칠 때 이어 간다, `_sliding` 이면 `SlideBlocked` 가 막힌 칸에서 선다), 길찾기는 `PathMover.Flood` 가 미끄럼 끝 칸을 간선으로 잰다
 (물건 칸에서 서는 것까지 같은 규칙 — 처음에 "물건 앞에서 선다" 로 셌더니 77층 얼음 방의 설 자리가 비어 봇이 갇힌 줄 알았다). 얼음 칸에 바닥 장식을 안 둔다.
 **기믹은 처음 만날 때 두 줄로 가르친다**(11-24) — 물살·화로(또는 그 방 몬스터)·얼음·균열 칸 옆에 처음 서면 `mechanic_first:current|furnace|ice|rift` 대화(`StoryDirector.GimmickNear`, `WatchFloor`).
 균열은 81~89층이라 데미안만 말한다(R13). 꺼진 물살·화로 앞에서는 안 뜬다. 다시 볼 자리는 도감(M) 아래 "이 층" 줄이다(`UI_MonsterManualPopup.FloorRuleText`, 멈춘 물살·꺼진 화로는 "(멈춤)").
