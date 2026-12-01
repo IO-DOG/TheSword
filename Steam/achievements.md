@@ -6,7 +6,7 @@
 - 20개 모두 **연결됨(wired=yes)** — `SteamHooks` 가 부른다. `wired=planned` 는 기능이 들어오기 전의 업적을 적는 칸이다:
   그런 업적은 Steamworks 에 만들지 않는다 — 못 따는 업적이 목록에 보이면 안 된다. `check_steam.py` 가 코드와 이 칸을 대조한다.
 - 봇 실행(`GameEvents.IsAutoPlaying`)과 데모(`DEMO`)에서는 아무것도 풀리지 않는다(MASTER_PLAN §7). 데모 앱에는 업적을 만들지 않는다.
-- Steam 이 없을 때·체험판에서 해낸 것은 `Records.json` 에 남는다 — 결말·우두머리는 그 칸에, 그 순간에만 셀 수 있는 것(한 끗·이어지는 숨·
+- Steam 이 없을 때·체험판에서 해낸 것은 `Records.json` 에 남는다 — 결말·우두머리는 그 칸에, 그 순간에만 셀 수 있는 것(계약·한 끗·이어지는 숨·
   맨손의 셈·한 방울도·기준보다 싸게·값을 아는 자·배불리, 싸게·탑의 법·법 위의 새벽)은 `Records.Feats` 에(`SteamHooks.Earn`).
   Steam 이 붙으면 씬이 설 때·층을 옮길 때 `SyncRecords` 가 한꺼번에 푼다. 봇 판은 `Records` 가 적지 않는다.
 - 새 앱은 처음에 업적 100개까지다. 20개는 넉넉하다.
@@ -15,7 +15,7 @@
 
 | API | 이름 | 풀리는 때 | 숨김 | 연결 | `SteamHooks` 가 보는 것 (2026-10-01 작업 트리) |
 |---|---|---|---|---|---|
-| `ACH_CONTRACT` | 계약 | 3층 잊혀진 숲에서 마검과 계약 | | yes | `PlayerData.IsContractedSword` — 계약 이벤트가 없어 `HudRefreshed`·`FloorEntered`·`BattleEnded` 때 본다 |
+| `ACH_CONTRACT` | 계약 | 3층 잊혀진 숲에서 마검과 계약 | | yes | `PlayerData.IsContractedSword` — 계약 이벤트가 없어 `HudRefreshed`·`FloorEntered`·`BattleEnded` 때 본다. 본 순간 `Records.Feats` 에도 적는다(12-01 — 예전엔 Steam 이 없으면 그 세이브에만 남아, 다시 열기 전에 새 게임을 하면 영영 안 풀렸다) |
 | `ACH_KINGSLIME` | 왕은 이몸 하나다 | 4층 킹 슬라임 격파 | | yes | `BossDefeated`, monsterId = `Define.KingSlime` |
 | `ACH_BOSS20` | 해 지기 전에 | 20층 종뿔사슴 | | yes | `BossDefeated`, 층(stageId+1)이 20의 배수 → `"ACH_BOSS" + 층` |
 | `ACH_BOSS40` | 내리지 않는 방패 | 40층 수문을 진 소라 | | yes | 〃 40 |

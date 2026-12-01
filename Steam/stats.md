@@ -27,8 +27,9 @@ Steam 에 넣는 일은 `SteamHooks` 가 한다(MASTER_PLAN §7). 이 표의 API
 - **Aggregated** 는 전 세계 합계다. 이긴 싸움·쓰러진 횟수만 켠다(합쳐서 뜻이 있는 것). 층 번호·결말 수를 더한 값은 뜻이 없다.
 - **진행 통계는 ACH_END_ALL 에만 건다** (Min 0, Max 3). Steam 은 진행 통계가 끝값에 닿으면 그 업적을 **저절로 풀어 준다**.
   그래서 보스 업적에 `MAX_FLOOR` 를 걸면 안 된다 — 100층에 **들어서기만** 해도 ACH_BOSS100 이 풀린다.
-- 데모 앱에는 통계·업적을 만들지 않는다(Valve 권장). 데모에서 쌓인 `Records.json` 은 같은 폴더·같은 클라우드라
-  본편 첫 실행에서 `SteamHooks` 가 올린다(MASTER_PLAN §7).
+- 데모 앱에는 통계·업적을 만들지 않는다(Valve 권장). 데모에서 쌓인 `Records.json` 은 같은 폴더라
+  같은 PC 의 본편 첫 실행에서 `SteamHooks` 가 올린다(MASTER_PLAN §7). 다른 PC 로는 본편 출시 뒤 데모 클라우드를 본편에 이은 뒤부터 넘어간다(`README.md` 4절 —
+  출시 전에는 데모 앱의 Shared cloud APP ID 가 0 이다).
 
 ## 시험
 

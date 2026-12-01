@@ -5,6 +5,17 @@
 
 ---
 
+## 2026-12-01 (9시) — 에디터 없이: 파이썬 검사 묶음 · Steam 통계·업적·업로드 문서를 코드와 대조
+
+에디터가 8시 회차에 메모리 부족으로 꺼진 채라(다시 띄우는 것은 오너 확인을 기다린다) 에디터 없이 되는 일만 했다.
+- **검사 묶음 모두 통과**: `rules_check` 위반 0, `validate_content` 경고 0(완주 Lv112, 탑의 법 챕터별 최저 HP 27·31·24·28·26%), `glyph_check` 빠진 글자 0, 대본 검사 네 언어 오류 0, `gamekeys_check` ok, `check_steam` AppID 0 경고 둘뿐.
+- **Steam 문서 셋을 코드와 대조**(한 달 넘게 안 본 `stats.md`·`scripts/README.md`, 그리고 `achievements.md`): 통계 이름 넷·출처(`Records`)·업로드 VDF 의 `ContentRoot`·`SetLive`·제외 규칙은 코드·파일과 같다. 고친 것 둘:
+  - `stats.md` — "데모 기록은 같은 클라우드라 본편이 올린다" 를 바로잡았다. 같은 PC 는 같은 폴더라 맞지만, 다른 PC 로는 본편 출시 뒤 데모 클라우드를 이은 뒤부터다(README 4절, 출시 전 데모의 Shared cloud APP ID 는 0).
+  - `achievements.md` — 12-01 1시 회차에 계약 업적도 `Records.Feats` 에 적게 고친 것이 문서에 없었다(Steam 없을 때 남는 업적 목록과 `ACH_CONTRACT` 줄).
+- 화면은 없다(에디터가 꺼져 있다).
+
+---
+
 ## 2026-12-01 (8시) — 점검 순환: 체험판 정의 컴파일 · 플레이테스트 안내·Steam README 다시 읽기 · 도입부 봇(메모리 부족으로 4층에서 끊김)
 
 - **체험판 정의로 컴파일**(`cscheck --define=DEMO --tag demo`): 오류 0. 체험판 끝 카드(`DemoGate`·`UI_DemoEndPopup`·문구 `steam2.py`)는 11-23 에 네 언어 화면으로 본 뒤 바뀌지 않아 다시 찍지 않았다.
