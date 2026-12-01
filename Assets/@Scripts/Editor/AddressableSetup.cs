@@ -58,6 +58,9 @@ public static class AddressableSetup
         { "BossCh2.sprite", "Assets/@Resources/Sprites/Boss/BossCh2.png" },
         { "BossCh3.sprite", "Assets/@Resources/Sprites/Boss/BossCh3.png" },
         { "BossCh4.sprite", "Assets/@Resources/Sprites/Boss/BossCh4.png" },
+
+        // 왕좌 몬스터 둘레의 옅은 빛(MonsterRim, 12-01) — 셰이더는 이 재질이 빌드로 데려간다.
+        { "MonsterRimMat", "Assets/@Resources/Materials/MonsterRimMat.mat" },
     };
 
     [MenuItem("TheSword/Register Runtime Prefabs (Addressables)")]

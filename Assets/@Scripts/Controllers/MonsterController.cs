@@ -127,6 +127,7 @@ public class MonsterController : MonoBehaviour
             BossSeeThrough.Attach(gameObject);     // 주인공이 그림 뒤(북쪽)에 서면 비쳐 보인다
         }
         GetComponent<SpriteRenderer>().material = Managers.Resource.Load<Material>(Managers.Data.MonsterDic[id].Shadow);
+        MonsterRim.Attach(this);    // 왕좌(81~100층) 몬스터 둘레의 옅은 빛(12-01)
         //id = 1;
         if (SeatOnStart)
             MapBuilder.SeatHandmade(gameObject);

@@ -101,6 +101,36 @@ public class UI_MonsterInfo : UI_Base
             ShowForecast(id, stageId);
     }
 
+    /// <summary>
+    /// 이 층 밸브 문과 같은 열쇠로 열 금고의 룬("공격 +6") — 밸브 문·금고가 다 닫혀 있고 룬이 아직 바닥에 있을 때만, 아니면 null.
+    /// 금고 층(41~59층)의 크기 룬은 금고 안의 것 하나뿐이다(둘 중 하나는 ChoiceGroup 이 있고, 보스 뒤 룬은 40·60·80층).
+    /// 밸브 문과 금고는 같은 색이다(gimmicks.add_furnace_locked).
+    /// </summary>
+    static string VaultRune(int stageId)
+    {
+        int floor = stageId + 1;
+        int valve = floor < GeneratedStory.ValveDoors.Length ? GeneratedStory.ValveDoors[floor] : -1;
+        int vault = floor < GeneratedStory.VaultDoors.Length ? GeneratedStory.VaultDoors[floor] : -1;
+        if (valve < 0 || vault < 0
+            || (Managers.Data.DoorActiveDic.TryGetValue(valve, out bool valveClosed) && valveClosed) == false
+            || (Managers.Data.DoorActiveDic.TryGetValue(vault, out bool vaultClosed) && vaultClosed) == false
+            || Managers.Data.MapDic.TryGetValue(stageId, out Data.MapData map) == false || map.Objects == null)
+            return null;
+        foreach (Data.ObjectData obj in map.Objects)
+        {
+            if (obj.ObjectType != (int)Define.ObjectType.CItem || obj.ChoiceGroup != 0
+                || obj.Id < ConsumableItem.NUM_OF_POTIONS + 3 || obj.Id >= ConsumableItem.NUM_OF_RUNES
+                || (Managers.Data.CItemActiveDic.TryGetValue(obj.Count, out bool lying) && lying) == false
+                || Managers.Data.ConsumableItemDic.TryGetValue(obj.Id, out Data.ConsumableItemData item) == false)
+                continue;
+            string gain = item.AttackUp > 0f ? string.Format(Managers.GetString(ForecastUI.AtkUp), Mathf.RoundToInt(item.AttackUp))
+                        : item.DefenceUp > 0f ? string.Format(Managers.GetString(ForecastUI.DefUp), Mathf.RoundToInt(item.DefenceUp))
+                        : string.Format(Managers.GetString(ForecastUI.MaxHpUp), Mathf.RoundToInt(item.HPUp));
+            return string.Format(Managers.GetString(ForecastUI.VaultSameKey), gain);
+        }
+        return null;
+    }
+
     #region 전투 비용
     /// <summary>
     /// "이놈을 잡으면 체력이 얼마 줄어드는가" 와 그 곁의 한 줄(맞는 횟수·첫 타 치명·경험치). 이 창이 있어야 하는 이유다.
@@ -141,15 +171,19 @@ public class UI_MonsterInfo : UI_Base
 
         BattleForecast.Result then;
         int step = ForecastUI.AttackStep(id, stageId, forecast, out then);
-        int lines = step > 0 ? 3 : 2;
+        // 화로가 켜진 방의 놈이면 끈 값과, 같은 열쇠로 열 금고의 룬(용광로 '금고냐 밸브냐' — 12-01 오너: 열쇠를 쓰기 전에 두 쪽을 나란히)
+        bool lit = FloorFurnace.AttackMul(id) > 1f;
+        string unlit = lit ? string.Format(Managers.GetString(ForecastUI.FurnaceOut), ForecastUI.Price(BattleForecast.Unlit(id, stageId))) : null;
+        string rune = lit ? VaultRune(stageId) : null;
+        int lines = 2 + (step > 0 ? 1 : 0) + (unlit != null ? 1 : 0) + (rune != null ? 1 : 0);
 
         const float lineHeight = 22f;
         RectTransform scroll = GetObject((int)Objects.ScrollView).GetComponent<RectTransform>();
         scroll.sizeDelta = new Vector2(scroll.sizeDelta.x, scroll.sizeDelta.y - lineHeight * 2f);
-        // 셋째 줄(임계)은 설명 칸을 더 줄이지 않고 틀을 늘려 낸다. 설명은 위에, 이 줄은 아래에 붙어 있어 사이가 그만큼 벌어진다.
+        // 셋째 줄부터(임계·화로)는 설명 칸을 더 줄이지 않고 틀을 늘려 낸다. 설명은 위에, 이 줄은 아래에 붙어 있어 사이가 그만큼 벌어진다.
         if (lines > 2)
         {
-            GetImage((int)Images.BGImage).rectTransform.sizeDelta += new Vector2(0f, lineHeight);
+            GetImage((int)Images.BGImage).rectTransform.sizeDelta += new Vector2(0f, lineHeight * (lines - 2));
             Position = _position;   // 늘어난 높이로 화면 안에 다시 붙잡는다
         }
 
@@ -184,6 +218,10 @@ public class UI_MonsterInfo : UI_Base
             line.text += "\n<color=#96E68C>" + string.Format(Managers.GetString(ForecastUI.NextStep), atk,
                 ForecastUI.Price(forecast), ForecastUI.Price(then)) + "</color>";
         }
+        if (unlit != null)
+            line.text += "\n<color=#FF9A40>" + unlit + "</color>";     // 도감의 화로 표시와 같은 색
+        if (rune != null)
+            line.text += "\n<color=#E8C170>" + rune + "</color>";
         line.color = ForecastUI.Tone(forecast, Managers.Game.PlayerData.CurHP);
         line.fontStyle = forecast.Win ? FontStyles.Normal : FontStyles.Bold;
 

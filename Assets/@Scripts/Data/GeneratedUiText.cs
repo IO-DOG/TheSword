@@ -74,6 +74,8 @@ public static class GeneratedUiText
             case 294: return new[] { "(stopped)", "(멈춤)", "(stopped)", "(停止)", "(已停止)" }[language >= 0 && language <= 4 ? language : 0];
             case 296: return new[] { "Furnace: while lit the monsters in its room (glow at their feet) hit harder. The valve is behind a door. A spare key opens it.", "화로: 켜진 동안 그 방 몬스터(발밑 불빛)의 공격이 세다. 밸브는 문 안에 있다. 남는 열쇠로 연다.", "Furnace: while lit the monsters in its room (glow at their feet) hit harder. The valve is behind a door. A spare key opens it.", "炉: 燃えている間 その部屋の敵(足元の光)は攻撃が強い。バルブは扉の中にある。余った鍵で開ける。", "火炉：燃着时 该房间的怪物(脚下发光)攻击更强。风门在门里面。用多余的钥匙开。" }[language >= 0 && language <= 4 ? language : 0];
             case 295: return new[] { "Furnace", "화로", "Furnace", "炉", "火炉" }[language >= 0 && language <= 4 ? language : 0];
+            case 297: return new[] { "Furnace out: {0}", "화로를 끄면 {0}", "Furnace out: {0}", "炉を消すと {0}", "关掉火炉 {0}" }[language >= 0 && language <= 4 ? language : 0];
+            case 298: return new[] { "Same key opens vault: {0}", "같은 열쇠로 금고: {0}", "Same key opens vault: {0}", "同じ鍵で金庫: {0}", "同一把钥匙开金库: {0}" }[language >= 0 && language <= 4 ? language : 0];
             case 9: return new[] { "Continue", "계속하기", "Continue", "続ける", "继续" }[language >= 0 && language <= 4 ? language : 0];
             case 10: return new[] { "Settings", "설정", "Settings", "設定", "设置" }[language >= 0 && language <= 4 ? language : 0];
             case 11: return new[] { "Language", "언어", "Language", "言語", "语言" }[language >= 0 && language <= 4 ? language : 0];

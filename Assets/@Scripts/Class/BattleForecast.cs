@@ -42,7 +42,15 @@ public static class BattleForecast
     /// 공격력·방어력이 그만큼 더 있었다면 어떻게 되는가. 임계(몇을 올려야 한 대 덜 맞는가)를 잰다.
     /// 셈은 위와 똑같은 전투 시계다 — 올린 값만 복제본에 더한다.
     /// </summary>
-    public static Result Of(int monsterId, int stageId, int attackUp, int defenceUp)
+    public static Result Of(int monsterId, int stageId, int attackUp, int defenceUp) => Of(monsterId, stageId, attackUp, defenceUp, false);
+
+    /// <summary>
+    /// 이 층 화로가 꺼졌다면(밸브를 잠근 뒤) 어떻게 되는가 — 용광로 '금고냐 밸브냐'(12-01 오너: 열쇠를 쓰기 전에 켜짐·끔 두 값을 나란히).
+    /// 화로 방 몬스터가 아니면 <see cref="Of(int,int)"/> 와 같다.
+    /// </summary>
+    public static Result Unlit(int monsterId, int stageId) => Of(monsterId, stageId, 0, 0, true);
+
+    static Result Of(int monsterId, int stageId, int attackUp, int defenceUp, bool unlit)
     {
         Result r = new Result();
 
@@ -60,7 +68,7 @@ public static class BattleForecast
         player.Attack += attackUp;
         player.Defence += defenceUp;
         player.CurHP = PriceHP;
-        CreatureData monster = MonsterOf(table, stage);
+        CreatureData monster = MonsterOf(table, stage, unlit);
 
         int taken = 0, dealt = 0;
         bool firstCrit = false;
@@ -157,13 +165,13 @@ public static class BattleForecast
     /// 그 몬스터가 이 층에서 갖는 값. MonsterController.SetMonster 가 전투에 넣는 것과 같다
     /// (공격력·방어력은 층 배수를 곱하고, 체력은 곱하지 않는다).
     /// </summary>
-    static CreatureData MonsterOf(Data.MonsterData table, Data.StageInfoData stage)
+    static CreatureData MonsterOf(Data.MonsterData table, Data.StageInfoData stage, bool unlit)
     {
         CreatureData c = new CreatureData();
         c.Ability = table.Ability;
         c.MaxHP = table.MaxHP;
         c.CurHP = table.MaxHP;
-        c.Attack = stage.ATK * table.Attack * FloorFurnace.AttackMul(table.id);   // 풀무 화로(11-24) — 전투와 같은 배율
+        c.Attack = stage.ATK * table.Attack * (unlit ? 1f : FloorFurnace.AttackMul(table.id));   // 풀무 화로(11-24) — 전투와 같은 배율
         c.Defence = stage.DEF * table.Defence;
         c.AttackSpeed = table.AttackSpeed;
         c.DefenceSpeed = table.DefenceSpeed;
