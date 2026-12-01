@@ -428,6 +428,45 @@ def check_doc_numbers():
             fail("CLAUDE.md", line, f"{name}: 문서에 적힌 값 {told} 이 원본 {real} 과 다르다(또는 그 문장·상수를 못 찾았다)")
 
 
+def check_bad_route_table():
+    """CLAUDE.md '나쁜 선택' 표의 죽는 층·곁길 여유 층을 출고 데이터로 다시 잰다(`validate_content.bad_route_deaths` — 생성기 [7/7] 과
+    같은 셈, 1초 안). 상수가 아니라 생성기 출력이라 check_doc_numbers 가 못 봤다 — 11-30 금고냐 밸브냐 뒤 이틀 옛 값(71·78층)이었다.
+    표의 줄 머리나 "N층에서 죽는다" 문장을 고쳐 쓰면 아래도 같이 고친다(못 찾으면 실패한다)."""
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import validate_content as V
+        stages = {s["id"]: s for s in V.load("StageInfoData", "stageInfos")}
+        monsters = {m["id"]: m for m in V.load("MonsterData", "creatures")}
+        players = {p["id"]: p for p in V.load("PlayerData", "creatures")}
+        real = V.bad_route_deaths(players, monsters, stages)
+        problems = list(V.errors)           # 보스 화로를 못 읽었다 등
+    except Exception as e:                  # 잴 수 없어도 다른 위반은 찍히게
+        fail("CLAUDE.md", 1, f"나쁜 선택 표: 잴 수 없다 — {e!r}")
+        return
+    if real is None or problems:
+        fail("CLAUDE.md", 1, "나쁜 선택 표: 잴 수 없다 — " + ("; ".join(problems) or "도입부 시뮬레이션 실패"))
+        return
+    doc = read(os.path.join(ROOT, "CLAUDE.md")).splitlines()
+    rows = (("| 곁길 몬스터를 전부 지나친다 |", "곁길 몬스터를 전부 지나친다"),
+            ("| 룬을 전부 지나친다", "룬을 전부 지나친다"),
+            ("| 막다른 길의 물약을 안 들른다 |", "막다른 길의 물약을 안 들른다"),
+            ("| 레벨이 통째로 둘 모자란 채 오른다 |", "레벨이 통째로 둘 모자란 채 오른다 (물약은 보이는 대로)"),
+            ("| 덤(", "덤을 전부 지나친다 (물약은 보이는 대로)"))
+    for head, route in rows:
+        hit = [(i, l) for i, l in enumerate(doc, 1) if l.startswith(head)]
+        m = re.search(r"\| (\d+)층에서 죽는다", hit[0][1]) if len(hit) == 1 else None
+        told = int(m.group(1)) if m else None
+        if route not in real:
+            fail("CLAUDE.md", 1, f"나쁜 선택 '{route}' 가 generate_content.BAD_ROUTES 에 없다 — 이름이 바뀌었으면 여기도")
+        elif told is None or told != real[route]:
+            fail("CLAUDE.md", hit[0][0] if hit else 1, f"나쁜 선택 '{route}': 문서 {told}층, 출고 데이터로 재면 {real[route]}층")
+        if route.startswith("곁길"):
+            s = re.search(r"\((\d+)층부터는 지나쳐도 완주", hit[0][1]) if hit else None
+            if not s or int(s.group(1)) != real["slack"]:
+                fail("CLAUDE.md", hit[0][0] if hit else 1,
+                     f"곁길 여유: 문서 {s and s.group(1)}층부터, 출고 데이터로 재면 {real['slack']}층부터")
+
+
 # ---------------------------------------------------------------- 자기 검사
 
 def _self_test():
@@ -462,6 +501,7 @@ def main():
         check_define_constants(rel, code)
     check_hand_authored()
     check_doc_numbers()
+    check_bad_route_table()
 
     print(f"rules_check: C# {count}개, PreLoad 주소 {len(keys)}개")
     for e in errors:

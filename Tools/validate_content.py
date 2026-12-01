@@ -427,6 +427,46 @@ def as_run(monsters):
     return run
 
 
+def boss_furnace_muls():
+    """보스 방 화로의 공격 배율 {보스 id: 배율} — GeneratedGimmicks.cs 의 Furnaces 가운데 보스 id 만(지금 60층 902, x1.21).
+    생성기는 일반 표의 완주·제단 문턱·나쁜 선택을 이 화로를 켠 채로 잰다(`lit_table`). 안 켜고 재면 60층이 쉬워져
+    나쁜 선택의 죽는 층이 늦게 나온다(물약 71층·곁길 78층 — 생성기는 68·70층)."""
+    path = os.path.join(G.ROOT, "Assets", "@Scripts", "Data", "GeneratedGimmicks.cs")
+    src = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+    out = {}
+    for mul, ids in re.findall(r"\{ \d+, \(-?\d+, -?\d+, ([\d.]+)f, new\[\] \{ ([\d, ]*) \}\) \}", src):
+        for i in ids.split(","):
+            if G.BOSS_ID_BASE <= int(i) < G.BOSS_ID_BASE + len(G.CHAPTER_THEMES):
+                out[int(i)] = float(mul)
+    for floor in G.BOSS_FURNACE_FLOORS:     # 못 읽으면 끈 채로 재는 옛 셈으로 조용히 돌아간다 — 그러지 않게 멈춘다
+        boss = G.BOSS_ID_BASE + floor // G.FLOORS_PER_CHAPTER - 1
+        if boss not in out:
+            errors.append(f"GeneratedGimmicks.Furnaces 에서 {floor}층 보스({boss}) 화로를 못 읽었다")
+    return out
+
+
+def normal_run(monsters):
+    """일반 표를 simulate_run 목록으로 — 보스 방 화로는 켠 채로(생성기의 sim 과 같다)."""
+    return G.lit_table(as_run(monsters), boss_furnace_muls())
+
+
+def bad_route_deaths(players, monsters, stages):
+    """나쁜 선택(generate_content.BAD_ROUTES)마다 죽는 층(완주면 None)과 곁길에 여유가 생기는 층("slack").
+    생성기 [7/7] 과 같은 셈을 출고 데이터로 한다(1초 안) — rules_check 가 CLAUDE.md 의 '나쁜 선택' 표와 대조한다."""
+    ptable = shipped_ptable(players)
+    start, err = G.simulate_handmade(ptable)
+    if err:
+        return None
+    run = normal_run(monsters)
+    reserve = {sid + 1: s.get("AltarReserve", 0) for sid, s in stages.items()}
+    out = {}
+    for name, kwargs, _, _ in G.BAD_ROUTES:
+        ok, _, err = G.simulate_run(ptable, run, start, verbose=False, reserve=reserve, **kwargs)
+        out[name] = None if ok else int(re.match(r"(\d+)층", err).group(1))
+    out["slack"] = G.optional_slack(ptable, run, start)
+    return out
+
+
 def check_level_headroom(players, monsters):
     """출고 데이터로 5~100층을 완주시켜 마지막 레벨을 얻고, 레벨 표가 넉넉한지.
 
@@ -438,7 +478,7 @@ def check_level_headroom(players, monsters):
     if err:
         errors.append(f"도입부 시뮬레이션 실패: {err}")
         return None
-    run = as_run(monsters)
+    run = normal_run(monsters)
     ok, log, err = G.simulate_run(ptable, run, start, verbose=False)
     if not ok:
         errors.append(f"출고 데이터로 완주하지 못한다: {err}")
@@ -537,7 +577,7 @@ def check_stage_extra(stages, players, monsters):
 
     ptable = shipped_ptable(players)
     start, err = G.simulate_handmade(ptable)
-    ok, log, _ = G.simulate_run(ptable, as_run(monsters), start, verbose=False) if not err else (False, None, None)
+    ok, log, _ = G.simulate_run(ptable, normal_run(monsters), start, verbose=False) if not err else (False, None, None)
     if not ok:
         return                      # check_level_headroom 이 이미 알렸다
     # 일반 표는 덤을 챙기는 경로로, 탑의 법은 덤 없이 보장한다(generate_content.check_tower).
@@ -545,7 +585,7 @@ def check_stage_extra(stages, players, monsters):
     if os.path.exists(os.path.join(JSOND, G.TOWER_TABLE + ".json")):
         tables.append(("AltarReserveTower", {m["id"]: m for m in load(G.TOWER_TABLE, "creatures")}, False))
     for col, table, extras in tables:
-        run = as_run(table)
+        run = normal_run(table) if extras else as_run(table)   # 일반 표만 덤을 세고, 일반 표만 보스 화로를 켜고 잰다(생성기 sim/sim_tower)
         for sid, s in sorted(stages.items()):
             floor, pct = sid + 1, s.get(col, 0)
             if not G.altar_at(floor):
