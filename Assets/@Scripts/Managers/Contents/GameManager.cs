@@ -224,8 +224,13 @@ public class GameManager
         /// </summary>
         public void EnsureLists()
         {
-            if (Ledger == null)                     // 장부가 없던 옛 체크포인트
+            if (Ledger == null)                     // 장부가 없던 옛 체크포인트(필드 초기값이 있어 보통은 안 온다)
                 Ledger = new LedgerState();
+            // 장부 없이 읽힌 옛 판(판 번호가 없다 — 새 게임은 늘 붙는다)은 지금 층을 열린 층으로 둔다. 0 으로 두면 워프로 아래층
+            // 곁길을 쓸 때 기준까지 쌓여 띠 별·BandBest 가 부풀었다(12-02 통독).
+            // ponytail: 체크포인트 층 = 가장 높은 층으로 본다 — 내려가 저장된 옛 판은 그 사이 층만 같은 구멍.
+            if (string.IsNullOrEmpty(Ledger.RunId) && Ledger.FloorStage == 0)
+                Ledger.FloorStage = CurStageid;
             if (Ledger.BandStars == null)
                 Ledger.BandStars = new List<int>();
             if (FirstEnterMapCheck == null)
