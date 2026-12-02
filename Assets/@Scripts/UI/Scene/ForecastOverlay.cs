@@ -74,6 +74,7 @@ public class ForecastOverlay : MonoBehaviour
     readonly List<Label> _placing = new List<Label>();    // Follow 가 왼쪽부터 놓는 순서
     readonly List<MonsterController> _monsters = new List<MonsterController>();
     readonly List<ConsumableItem> _items = new List<ConsumableItem>();
+    readonly List<Door> _doors = new List<Door>();
     static readonly Price NoPrice = new Price();    // 물약은 세지 않는다 (Dir 0)
     static readonly Color Spill = new Color32(255, 160, 64, 255);    // UI_CItemInfo 의 넘침 #FFA040
     // 왼쪽부터, 같은 세로줄이면 아래부터. 순서가 프레임마다 뒤집히면 엇갈림이 깜빡인다.
@@ -215,6 +216,7 @@ public class ForecastOverlay : MonoBehaviour
                     Show(mc, Forecast(mc.id, stage), g.PlayerData.CurHP);
             }
             map.GetComponentsInChildren(false, _items);
+            map.GetComponentsInChildren(false, _doors);
             foreach (ConsumableItem item in _items)
             {
                 int gain;
@@ -434,7 +436,7 @@ public class ForecastOverlay : MonoBehaviour
         return side > 0f ? side * Mathf.Abs(sr.transform.lossyScale.x) : Define.TILE_SIZE * 0.5f;
     }
 
-    /// <summary>몬스터 자리에서 본 네모(동쪽으로 x0~x1, 북쪽으로 z0~z1, 월드) 안에 살아 있는 다른 몬스터·주인공·아이템이 서 있는가.
+    /// <summary>몬스터 자리에서 본 네모(동쪽으로 x0~x1, 북쪽으로 z0~z1, 월드) 안에 살아 있는 다른 몬스터·주인공·아이템·닫힌 문이 서 있는가.
     /// 몬스터는 걷지 않으니 칸 가운데끼리 잰다. 머리 위 숫자가 그것 위에 얹히는지 보는 데 쓴다 — 바로 북쪽의 몬스터 몸통에(43·87층),
     /// 주인공 가슴에(41층 입구), 열쇠·물약과 그 표지에(60층) 얹혀 누구 값인지 안 읽혔다.</summary>
     bool Stands(MonsterController mc, float x0, float x1, float z0, float z1)
@@ -454,6 +456,14 @@ public class ForecastOverlay : MonoBehaviour
         foreach (ConsumableItem item in _items)
         {
             if (item != null && item.gameObject.activeInHierarchy && In(item.transform.position - at, x0, x1, z0, z1))
+                return true;
+        }
+        // 닫힌 문 — 색 표지(●▲◆)가 문 위에 서 있어 숫자가 그것을 덮으면 어느 열쇠의 문인지 안 보였다(12-03 91층, 관문 몬스터가 문 바로 남쪽).
+        // Door 는 경첩 자리라 칸에서 비켜 있다 — 칸 가운데인 타일 루트(부모)로 잰다. 열리면 Door 오브젝트가 꺼진다.
+        foreach (Door door in _doors)
+        {
+            if (door != null && door.gameObject.activeInHierarchy && door.transform.parent != null
+                && In(door.transform.parent.position - at, x0, x1, z0, z1))
                 return true;
         }
         return false;
