@@ -401,7 +401,7 @@ public class UI_BattlePopup : UI_Popup
     /// 이 싸움을 지금 끝까지 돌린다 (Tab·단추·봇). 같은 전투 시계(BattleStepper)를 같은 걸음(Time.fixedDeltaTime)으로 한 프레임에
     /// 끝까지 — 한 대마다의 연출만 끄고, 쓰러짐은 평소 길을 그대로 탄다: UI_MonsterCard.Dead(경험치·레벨·MonsterActiveDic·보상·
     /// MarkDead)·UI_PlayerCard.Dead(게임오버)가 OnDeadAction 으로 불리고 BattleEnd → CoBattleEnd 가 창을 닫는다. 그래서 끝난 상태
-    /// (HP·경험치·레벨·치명 횟수·방어 게이지·죽은 표시·보상)가 끝까지 지켜본 것과 똑같다. 창은 값을 0.5초 보여 주고 닫힌다.
+    /// (HP·경험치·레벨·치명 횟수·방어 게이지·죽은 표시·보상)가 끝까지 지켜본 것과 똑같다. 창은 0.3초 뒤 닫힌다.
     /// 건너뛴 뒤에는 스킬도 못 쓴다 — 승부가 났다(BattleOver).
     /// </summary>
     public void Skip()
@@ -517,8 +517,8 @@ public class UI_BattlePopup : UI_Popup
             Managers.UI.ShowPopupUI<UI_GameOverPopup>();
         }
 
-        // 최초 포션인지 확인
-        if (PlayerPrefs.GetInt("ISFIRSTBATTLE") == 0)
+        // 첫 전투 안내는 이겼을 때만 — 지면 게임오버 창 위에 겹쳐 떴다(12-02 통독). 진 판은 다음에 처음 이길 때 뜬다.
+        else if (PlayerPrefs.GetInt("ISFIRSTBATTLE") == 0)
         {
             PlayerPrefs.SetInt("ISFIRSTBATTLE", 1);
             UI_GuidePopup guidePopup = Managers.UI.ShowPopupUI<UI_GuidePopup>();
