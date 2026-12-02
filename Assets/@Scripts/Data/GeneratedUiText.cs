@@ -221,7 +221,7 @@ public static class GeneratedUiText
             case 491: return new[] { "At the Throne: Lv {0}", "왕좌에서 Lv {0}", "At the Throne: Lv {0}", "玉座で Lv {0}", "抵达王座时 Lv {0}" }[language >= 0 && language <= 4 ? language : 0];
             case 492: return new[] { "Tower's Law", "탑의 법", "Tower's Law", "塔の掟", "塔之法则" }[language >= 0 && language <= 4 ? language : 0];
             case 500: return new[] { "The Sword's Ledger", "마검의 장부", "The Sword's Ledger", "魔剣の帳簿", "魔剑的账簿" }[language >= 0 && language <= 4 ? language : 0];
-            case 501: return new[] { "Altar {0} of Paid  Healing wasted {1}", "치름 중 제단 {0}  넘친 회복 {1}", "Altar {0} of Paid  Healing wasted {1}", "支払いのうち祭壇 {0}  溢れた回復 {1}", "付出中祭坛 {0}  溢出恢复 {1}" }[language >= 0 && language <= 4 ? language : 0];
+            case 501: return new[] { "Paid at altars {0}  Healing wasted {1}", "치름 중 제단 {0}  넘친 회복 {1}", "Paid at altars {0}  Healing wasted {1}", "支払いのうち祭壇 {0}  溢れた回復 {1}", "付出中祭坛 {0}  溢出恢复 {1}" }[language >= 0 && language <= 4 ? language : 0];
             case 502: return new[] { "Score {0}", "점수 {0}", "Score {0}", "スコア {0}", "分数 {0}" }[language >= 0 && language <= 4 ? language : 0];
             case 503: return new[] { "lower is better", "낮을수록 좋다", "lower is better", "低いほど良い", "越低越好" }[language >= 0 && language <= 4 ? language : 0];
             case 504: return new[] { "Ch. {0}", "{0}장", "Ch. {0}", "第{0}章", "第{0}章" }[language >= 0 && language <= 4 ? language : 0];
