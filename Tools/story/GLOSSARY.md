@@ -225,7 +225,7 @@
 | 값은 머리 위에 떠 있다 | `mech_forecast.05` | `boss0_intro.06` ("머리 위에 떠 있잖나") |
 | 얼마? | `mech_forecast.04` | `boss0_intro.05` `f31_trust.01` `boss2_intro.05` `boss3_defeat.07` `f95_price.08` `boss4_intro.07` `ending_dawn.14` `epilogue_dawn.08` |
 | 무덤이야. 먹지 마. | `village_chief.06` | `pro_contract_after.02` "내 칼은 먹지 마." 와 짝 |
-| 등은 보이지 않는다 / 방패는 내리지 않는다 / 보고 | `f24_report.03` `f37_report.03` (브람의 기록) | `boss1_intro.02` `boss1_intro.07` `boss1_defeat.01`~`02` |
+| 등을 보이지는 않는다 / 방패는 내리지 않는다 / 보고 | `f24_report.03` `f37_report.03` (브람의 기록) | `boss1_intro.02` `boss1_intro.07` `boss1_defeat.01`~`02` |
 | …너 요즘 숫자 안 보더라. / 네가 보잖아. | `f31_trust.02`~`03` | `walk_93.01`~`02` ("이몸보다 먼저 읽더라" / "네가 보여 줬잖아") |
 | 숫자는 이몸이 센다. 순서는 네가 정해라. | `bark_death_2.01` | `walk_87.01` ("숫자는 네가 세. 순서는 내가 정할게.") |
 | 껍질이 먼저 다 받는다 / (흡혈은) 껍질 깬 다음이다 | `trait_armor.01` `trait_armor.03` (26층, 마검) | `ch4_start.05` (81층, 데미안이 마검의 말투로 되읊는다) |
