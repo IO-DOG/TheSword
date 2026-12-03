@@ -510,6 +510,18 @@ public class ForecastOverlay : MonoBehaviour
         PlayerController hero = Managers.Game.Player;
         float floorY = hero != null ? hero.transform.position.y : 0f;     // 바닥 높이 — 주인공은 늘 바닥에 선다(몬스터 뿌리는 들려 있을 수 있다)
         _placing.Clear();
+        // 왼쪽 아래 HUD(레벨·치명까지·스킬 글자와 그 밑 능력치 줄)가 덮는 띠 — 몸이 그 뒤에 숨은 몬스터는 숫자도 숨긴다(12-04 덱 51·94층:
+        // 화면 아래끝에 머리끝만 걸친 놈의 숫자가 HUD 위로 올려져 주인 없이 떠 있었다).
+        if (_hudScene == null)
+            _hudScene = GetComponentInParent<UI_GameScene>();
+        int bottoms = _hudScene != null ? _hudScene.BottomHud(_bottom) : 0;
+        float bandL = float.MaxValue, bandR = float.MinValue, bandTop = float.MinValue;
+        for (int h = 0; h < bottoms; h++)
+        {
+            bandL = Mathf.Min(bandL, _bottom[h].xMin);
+            bandR = Mathf.Max(bandR, _bottom[h].xMax);
+            bandTop = Mathf.Max(bandTop, _bottom[h].yMax);
+        }
         for (int i = 0; i < _used; i++)
         {
             Label label = _labels[i];
@@ -525,6 +537,8 @@ public class ForecastOverlay : MonoBehaviour
                 // 옆으로는 몸 너비의 4분의 1 은 안에 들어야 한다 — 가운데가 화면 끝에 딱 걸친 놈(12-04 63층 왼쪽 위 구석)은 그려진 몸이 안 보이고 숫자만 떴다.
                 float inset = Mathf.Abs(cam.WorldToScreenPoint(target.position + label.Head * 0.5f + Vector3.right * label.Side).x - body.x) * 0.5f;
                 on = label.Want.z > 0f && body.x >= inset && body.x <= Screen.width - inset && body.y >= 0f && body.y <= Screen.height;
+                if (on && body.x > bandL && body.x < bandR && body.y < bandTop)
+                    on = false;
             }
             SetShown(label, on);
             if (on == false)
@@ -569,11 +583,8 @@ public class ForecastOverlay : MonoBehaviour
         // 같은 종 셋이 한 줄로 선다(층마다 앞 세 자리). 숫자가 칸보다 넓으면 옆 숫자에 붙어 "-42 -42 -42" 가
         // 한 덩어리로 읽혔다. 왼쪽부터 놓고, 먼저 놓인 것과 겹치면 그 위로 올린다 — 셋이면 아래·위·아래로 엇갈린다.
         // 줌을 바꾸지 않는 한 순서와 겹침이 그대로라 카메라가 따라가도 흔들리지 않는다.
-        if (_hudScene == null)
-            _hudScene = GetComponentInParent<UI_GameScene>();
         int huds = _hudScene != null ? _hudScene.TopLeftHud(_hud) : 0;
         int sides = _hudScene != null ? _hudScene.SideHud(_side) : 0;
-        int bottoms = _hudScene != null ? _hudScene.BottomHud(_bottom) : 0;
         _placing.Sort(_leftFirst);
         for (int i = 0; i < _placing.Count; i++)
         {
