@@ -522,7 +522,9 @@ public class ForecastOverlay : MonoBehaviour
                 // 몸의 가운데가 화면 밖이면 숨긴다. 화면 아래 가장자리에 머리만 걸친 몬스터는 몸이 안 보이는데 숫자만
                 // 떠서, HUD 의 "치명까지" 글자 사이로 비쳐 보였다.
                 Vector3 body = cam.WorldToScreenPoint(target.position + label.Head * 0.5f);
-                on = label.Want.z > 0f && body.x >= 0f && body.x <= Screen.width && body.y >= 0f && body.y <= Screen.height;
+                // 옆으로는 몸 너비의 4분의 1 은 안에 들어야 한다 — 가운데가 화면 끝에 딱 걸친 놈(12-04 63층 왼쪽 위 구석)은 그려진 몸이 안 보이고 숫자만 떴다.
+                float inset = Mathf.Abs(cam.WorldToScreenPoint(target.position + label.Head * 0.5f + Vector3.right * label.Side).x - body.x) * 0.5f;
+                on = label.Want.z > 0f && body.x >= inset && body.x <= Screen.width - inset && body.y >= 0f && body.y <= Screen.height;
             }
             SetShown(label, on);
             if (on == false)
