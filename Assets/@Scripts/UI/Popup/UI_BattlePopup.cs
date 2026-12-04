@@ -196,7 +196,7 @@ public class UI_BattlePopup : UI_Popup
     const float SlotFromCard = 356f;                // 카드 가운데(화면 폭 0.3·높이 0.6)에서 칸 줄 가운데까지 왼쪽으로 — 카드 왼쪽 끝 + 틈 18 + 판 반폭.
                                                     // 판 왼쪽 끝이 화면 왼쪽 열쇠 칸(오른쪽 끝 x≈135@1080)에 안 닿고, 판 아래끝이 그 칸 위끝보다 위다
     const float FrameTime = 0.11f, ShineRest = 1.6f;    // 반짝임 여섯 칸을 돈 뒤 쉬는 시간(맵 룬보다 느긋하게 — 셋이 같이 번쩍이면 시끄럽다)
-    static readonly Color UsedTint = new Color(0.32f, 0.32f, 0.38f, 0.75f);
+    public static readonly Color UsedTint = new Color(0.32f, 0.32f, 0.38f, 0.75f);
     static readonly string[] RuneKeys = { "Tilemap_RuneATK", "Tilemap_RuneDEF", "Tilemap_RuneHP" };
 
     Image[] _skillStones;
@@ -209,7 +209,7 @@ public class UI_BattlePopup : UI_Popup
     static void ResetRuneFrames() => System.Array.Clear(s_runeFrames, 0, s_runeFrames.Length);
 
     // 룬 시트(32칸 x 6, 어드레서블에는 텍스처로 올렸다)를 칸마다 오려 낸다. 시트를 복사하지 않고 같은 텍스처를 가리킨다. 없으면 null — 칸은 빈 채로 키만 남는다.
-    static Sprite[] RuneFrames(int skill)
+    public static Sprite[] RuneFrames(int skill)
     {
         if (s_runeFrames[skill] != null)
             return s_runeFrames[skill];

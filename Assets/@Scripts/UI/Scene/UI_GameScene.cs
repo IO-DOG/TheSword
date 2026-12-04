@@ -75,7 +75,8 @@ public class UI_GameScene : UI_Scene
     bool _clickHintShown;
     TMP_Text _critText;             // 치명까지 N — 전투 사이에 이어지는 치명 횟수
     TMP_Text _guardText;            // 방패가 올라와 있다 — 다음 한 대를 막는다
-    TMP_Text _skillText;            // 이 층에 남은 스킬 — 셋 다 층마다 한 번(BattleSkills), 쓴 것은 흐리게
+    RectTransform _skillRow;        // 이 층에 남은 스킬 — 셋 다 층마다 한 번(BattleSkills). 전투창과 같은 룬 돌판 그림, 쓴 것은 어둡게
+    Image[] _skillIcons;
     // 마검의 배부름(기획 L3)과 탑의 법 표시 — 문구는 Tools/ui_text_parts/ledger.py
     public const int FullnessText = 490;    // Lv {0}  기준 {1} ({2})
     public const int ThroneText = 491;      // 왕좌에서 Lv {0}
@@ -697,7 +698,7 @@ public class UI_GameScene : UI_Scene
         _critText = CombatLabel(GetText((int)Texts.PlayerAttackText), "CritCountText");
         _guardText = CombatLabel(GetText((int)Texts.PlayerDefenseText), "GuardReadyText");
         _guardText.color = new Color32(140, 205, 255, 255);
-        _skillText = CombatLabel(GetText((int)Texts.PlayerHPText), "SkillsLeftText");
+        BuildSkillRow();
     }
 
     // 능력치 칸(왼쪽 아래 기준, 2배 그림) 바로 위, 칸 폭 안에 맞춘다 — 옆 칸 위의 글자와 겹치지 않게.
@@ -711,6 +712,34 @@ public class UI_GameScene : UI_Scene
         CodeUI.Place(label.rectTransform, Vector2.zero, Vector2.zero,
             box.anchoredPosition + new Vector2(2f, size.y + 2f), new Vector2(size.x, 28f));
         return CodeUI.Fit(label, 12f);
+    }
+
+    // 체력 칸 바로 위에 룬 돌판 셋(2배 — 1배는 덱에서 점 몇 개였다. 그려진 몸이 32칸 중 23칸이라 빈 둘레만큼 겹쳐 놓는다). 12-04 오너가 전투창 스킬 칸을 룬 돌판으로 정해 HUD 의 "강타 철벽 흡혈" 글자도 같은 그림으로 맞췄다.
+    // 반짝이지 않는다(HUD 가 늘 깜박이면 시끄럽다) — 쓴 것만 어둡다. 그림이 없으면 칸이 비어 있을 뿐이다.
+    void BuildSkillRow()
+    {
+        RectTransform box = (RectTransform)GetText((int)Texts.PlayerHPText).transform.parent;
+        Vector2 size = new Vector2(box.rect.width * box.localScale.x, box.rect.height * box.localScale.y);
+        const float Icon = 64f, Step = 48f, Sink = 6f;     // Sink: 돌판 아래 빈 줄(2배 4칸)만큼 칸 쪽으로 내린다
+        _skillRow = CodeUI.Place(CodeUI.NewRect(box.parent, "SkillsLeft"), Vector2.zero, Vector2.zero,
+            box.anchoredPosition + new Vector2(-4f, size.y - Sink), new Vector2(Step * (BattleSkills.Count - 1) + Icon, Icon));
+        _skillIcons = new Image[BattleSkills.Count];
+        for (int i = 0; i < BattleSkills.Count; i++)
+        {
+            Sprite[] frames = UI_BattlePopup.RuneFrames(i);
+            Image icon = CodeUI.NewImage(_skillRow, $"Skill{i + 1}", frames?[0], Color.white);
+            icon.raycastTarget = false;
+            icon.enabled = frames != null;
+            CodeUI.Place(icon.rectTransform, Vector2.zero, Vector2.zero, new Vector2(i * Step, 0f), new Vector2(Icon, Icon));
+            _skillIcons[i] = icon;
+        }
+    }
+
+    static Rect WorldRect(RectTransform rect)
+    {
+        var corners = new Vector3[4];
+        rect.GetWorldCorners(corners);
+        return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
     }
 
     void RefreshCombatState()
@@ -737,14 +766,11 @@ public class UI_GameScene : UI_Scene
 
         // 이 층에 남은 스킬. 전투창에서만 보이면 "이 층의 어느 싸움에 쓸까" 를 싸우기 전에 셀 수 없다.
         bool skills = BattleSkills.Unlocked;
-        _skillText.gameObject.SetActive(skills);
+        _skillRow.gameObject.SetActive(skills);
         if (skills)
         {
-            var line = new System.Text.StringBuilder();
-            for (int i = 0; i < BattleSkills.Count; i++)
-                line.Append(i > 0 ? " " : "").Append(BattleSkills.IsUsed(i) ? "<color=#5A6070>" : "<color=#F0D28A>")
-                    .Append(Managers.GetString(UI_BattlePopup.SkillTextIds[i])).Append("</color>");
-            _skillText.text = line.ToString();
+            for (int i = 0; i < _skillIcons.Length; i++)
+                _skillIcons[i].color = BattleSkills.IsUsed(i) ? UI_BattlePopup.UsedTint : Color.white;
         }
     }
 
@@ -825,7 +851,8 @@ public class UI_GameScene : UI_Scene
         n = AddText(into, n, GetText((int)Texts.PlayerLevelText));
         n = AddText(into, n, _critText);
         n = AddText(into, n, _guardText);
-        n = AddText(into, n, _skillText);
+        if (_skillRow != null && _skillRow.gameObject.activeInHierarchy && n < into.Length)
+            into[n++] = WorldRect(_skillRow);
         return n;
     }
 
