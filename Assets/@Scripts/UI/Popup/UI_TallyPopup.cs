@@ -139,7 +139,7 @@ public class UI_TallyPopup : UI_Popup
         if (stars > 0)
         {
             TextMeshProUGUI starText = CodeUI.NewText(root, "Stars", CodeUI.NumberFont, 46f, Gold, TextAlignmentOptions.Right);
-            CodeUI.Place(starText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Pad - 10f, -22f), new Vector2(260f, 52f));
+            CodeUI.Place(starText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Pad - 10f, -14f), new Vector2(260f, 68f));
             starText.text = StarText(stars);
         }
 

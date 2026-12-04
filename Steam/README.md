@@ -115,7 +115,7 @@ Unity.exe -quit -batchmode -nographics -projectPath . -executeMethod GameBuild.W
 ### 2.1 beta 스모크 테스트
 
 - [ ] Steam 에서 실행 → 타이틀. Shift+Tab 으로 오버레이가 뜬다(오버레이는 Steam 을 거쳐 켰을 때만 붙는다).
-      맵에서 Shift+Tab 을 눌렀을 때 게임의 Tab(워프 창, B1 뒤로는 건너뛰기)이 같이 먹는지 본다 — 먹으면 알려진 겹침이다(r04 §2.8, `deck.md`).
+      맵에서 Shift+Tab 을 눌렀을 때 게임의 Tab(워프 창)이 같이 먹는지 본다 — 먹으면 알려진 겹침이다(r04 §2.8, `deck.md`).
 - [ ] 새 게임 → 3층 계약 → `ACH_CONTRACT` 알림. 4층 킹 슬라임 → `ACH_KINGSLIME`.
 - [ ] 5층에 들어서면 친구 목록에 "이끼 낀 지하 묘소 5층"(`https://steamcommunity.com/dev/testrichpresence` 로도 본다) [S11].
 - [ ] 끄고 다시 켜서 이어하기. 한 번 지고 이어하기.
@@ -341,7 +341,7 @@ App Admin → Application → **Steam Cloud** [S9].
 | Visual | Camera Comfort | 예 | 설정의 "화면 흔들림" 끄기, "번쩍임 줄이기"(11-28). 카메라 흔들림·모션 블러는 원래 없다 |
 | Visual | Playable without Vision | 아니오 | |
 | Input | Keyboard Only Option | 예 | 타이틀·메뉴·이동·전투·제단·결말 선택까지 키보드만으로 된다(패드도 같다) |
-| Input | Mouse Only Option | 예(사람 손 확인 권장) | 11-28 에 모든 화면을 코드로 조사했다 — 본편 흐름은 전부 클릭을 받고, 키만 받던 네 곳(스킬 칸·8배속·이야기 건너뛰기·지난 대사 쪽 넘기기)과 불러오기 실패 화면에 마우스 길을 냈다(UI 광선 시험 통과). 사람이 마우스만으로 한 판을 끝까지 해 본 것은 아니다 — 플레이테스트에서 확인하면 좋다(설문 13번이 무엇으로 했는지 묻는다). 11-28 15:51 빌드부터 들어 있다 |
+| Input | Mouse Only Option | 예(사람 손 확인 권장) | 11-28 에 모든 화면을 코드로 조사했다 — 본편 흐름은 전부 클릭을 받고, 키만 받던 네 곳(스킬 칸·8배속 — 12-04 에 뺐다·이야기 건너뛰기·지난 대사 쪽 넘기기)과 불러오기 실패 화면에 마우스 길을 냈다(UI 광선 시험 통과). 사람이 마우스만으로 한 판을 끝까지 해 본 것은 아니다 — 플레이테스트에서 확인하면 좋다(설문 13번이 무엇으로 했는지 묻는다). 11-28 15:51 빌드부터 들어 있다 |
 | Input | Touch Only Option | 아니오 | |
 | Input | Playable without Quick Time Events | 예 | 때맞춰 눌러야 하는 입력이 없다(전투는 자동, 스킬은 선택) |
 | Input | Playable at Your Own Pace | 오너 판단 | 탐험은 시간 압박이 없다. 전투는 자동으로 흐르고 스킬은 그 싸움이 도는 동안 누른다(전투 속도 1배, 메뉴로 멈춤은 된다) |
