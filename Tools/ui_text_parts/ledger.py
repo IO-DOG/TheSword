@@ -34,7 +34,7 @@ TEXT = {
     487: ("기준보다 {0} 더.", "{0} over par.", "基準より{0}多い。", "比基准多{0}。"),
     488: ("기준 그대로.", "Right on par.", "基準どおり。", "正好是基准。"),
     # appended in gold when this band's score beats the best before it (Records.SubmitBand)
-    489: ("지난번보다 낫다.", "Better than last time.", "前より良い。", "比上次好。"),
+    489: ("지난번보다 낫다.", "Better than last time.", "前よりマシだ。", "比上次强。"),
     # a band with no par (nothing to count): just the floors
     493: ("{0}~{1}층.", "Floors {0}-{1}.", "{0}〜{1}階。", "第{0}~{1}层。"),
     # {0} = trait names of the next five floors (joined in C#)

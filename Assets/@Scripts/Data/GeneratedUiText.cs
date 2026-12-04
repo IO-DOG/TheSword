@@ -212,7 +212,7 @@ public static class GeneratedUiText
             case 486: return new[] { "{0} under par.", "기준보다 {0} 덜.", "{0} under par.", "基準より{0}少ない。", "比基准少{0}。" }[language >= 0 && language <= 4 ? language : 0];
             case 487: return new[] { "{0} over par.", "기준보다 {0} 더.", "{0} over par.", "基準より{0}多い。", "比基准多{0}。" }[language >= 0 && language <= 4 ? language : 0];
             case 488: return new[] { "Right on par.", "기준 그대로.", "Right on par.", "基準どおり。", "正好是基准。" }[language >= 0 && language <= 4 ? language : 0];
-            case 489: return new[] { "Better than last time.", "지난번보다 낫다.", "Better than last time.", "前より良い。", "比上次好。" }[language >= 0 && language <= 4 ? language : 0];
+            case 489: return new[] { "Better than last time.", "지난번보다 낫다.", "Better than last time.", "前よりマシだ。", "比上次强。" }[language >= 0 && language <= 4 ? language : 0];
             case 493: return new[] { "Floors {0}-{1}.", "{0}~{1}층.", "Floors {0}-{1}.", "{0}〜{1}階。", "第{0}~{1}层。" }[language >= 0 && language <= 4 ? language : 0];
             case 494: return new[] { "Next five floors: {0}.", "다음 다섯 층엔 {0}.", "Next five floors: {0}.", "次の五階は{0}。", "接下来五层：{0}。" }[language >= 0 && language <= 4 ? language : 0];
             case 495: return new[] { "An altar. Offer {0}% of max HP and it grants one.", "제단이다. 최대 체력의 {0}%를 바치면 하나를 준다.", "An altar. Offer {0}% of max HP and it grants one.", "祭壇だ。最大体力の{0}%を捧げれば一つ授ける。", "是祭坛。献上最大生命的{0}%可换一项。" }[language >= 0 && language <= 4 ? language : 0];
