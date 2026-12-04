@@ -388,9 +388,10 @@ public class ForecastOverlay : MonoBehaviour
     /// <summary>잴 스프라이트. 챕터 보스는 맵에서 원본과 "한 점 위 판"(BossArt.Breathe)을 번갈아 거는데, 그 판은
     /// 촘촘한 메시를 못 받아(Sprite.OverrideGeometry 가 거부한다) 꼭짓점이 172칸 틀 네 귀퉁이다 — 그 판이 걸린 순간에 재면
     /// 숫자가 머리 위 0.7 유닛(60층)·옆으로 두 배(20층) 떴다(11-21). 보스는 늘 원본 그림으로 잰다.</summary>
-    /// <summary>그려진 몸(촘촘한 메시의 꼭짓점이 감싼 화면 사각형) 가운데 화면 안이고 왼쪽 아래 HUD 띠 밖인 몫(0~1).
-    /// 그림이 없으면 몸 가운데 한 점으로 0 또는 1.</summary>
-    static float Visible(Camera cam, Transform target, Vector3 head, float bandL, float bandR, float bandTop)
+    /// <summary>그려진 몸(촘촘한 메시의 꼭짓점이 감싼 화면 사각형) 가운데 화면 안이고 왼쪽 아래 HUD 띠·화면 옆 HUD 밖인 몫(0~1).
+    /// 그림이 없으면 몸 가운데 한 점으로 0 또는 1. 옆 HUD 는 12-04 900p 9층 — 열쇠 칸 뒤에 통째로 숨은 사과 둘의 "+0" 이
+    /// 열쇠 칸 옆으로 비켜 주인 없이 떠 있었다. 가리는 것끼리는 겹치지 않는다(왼쪽 열쇠 칸은 아래 띠 위, 단추는 오른쪽).</summary>
+    static float Visible(Camera cam, Transform target, Vector3 head, float bandL, float bandR, float bandTop, Rect[] sides, int sideCount)
     {
         SpriteRenderer sr = target.GetComponentInChildren<SpriteRenderer>();
         Sprite sprite = sr != null ? sr.sprite : null;
@@ -420,7 +421,12 @@ public class ForecastOverlay : MonoBehaviour
             Rect hid = Clip(seen, Rect.MinMaxRect(bandL, 0f, bandR, bandTop));
             shown -= hid.width * hid.height;
         }
-        return shown / area;
+        for (int h = 0; h < sideCount; h++)
+        {
+            Rect hid = Clip(seen, sides[h]);
+            shown -= hid.width * hid.height;
+        }
+        return Mathf.Max(0f, shown) / area;
     }
 
     static Rect Clip(Rect a, Rect b)
@@ -563,6 +569,7 @@ public class ForecastOverlay : MonoBehaviour
             bandR = Mathf.Max(bandR, _bottom[h].xMax);
             bandTop = Mathf.Max(bandTop, _bottom[h].yMax);
         }
+        int sides = _hudScene != null ? _hudScene.SideHud(_side) : 0;
         for (int i = 0; i < _used; i++)
         {
             Label label = _labels[i];
@@ -575,7 +582,7 @@ public class ForecastOverlay : MonoBehaviour
                 // 그려진 몸이 절반도 안 보이면 숨긴다 — 화면 밖이거나 왼쪽 아래 HUD 띠 뒤인 몫을 뺀다. 화면 아래 가장자리에 머리만 걸친
                 // 몬스터는 몸이 안 보이는데 숫자만 떠서 HUD 의 "치명까지" 글자 사이로 비쳐 보였고, 12-04 에 몸 가운데 한 점으로 재던 것이
                 // 63층 구석(가운데가 화면 끝에 딱 걸침)·덱 51·94층(머리끝만 HUD 위로)에서 주인 없는 숫자를 남겼다.
-                on = label.Want.z > 0f && Visible(cam, target, label.Head, bandL, bandR, bandTop) >= 0.5f;
+                on = label.Want.z > 0f && Visible(cam, target, label.Head, bandL, bandR, bandTop, _side, sides) >= 0.5f;
             }
             SetShown(label, on);
             if (on == false)
@@ -621,7 +628,6 @@ public class ForecastOverlay : MonoBehaviour
         // 한 덩어리로 읽혔다. 왼쪽부터 놓고, 먼저 놓인 것과 겹치면 그 위로 올린다 — 셋이면 아래·위·아래로 엇갈린다.
         // 줌을 바꾸지 않는 한 순서와 겹침이 그대로라 카메라가 따라가도 흔들리지 않는다.
         int huds = _hudScene != null ? _hudScene.TopLeftHud(_hud) : 0;
-        int sides = _hudScene != null ? _hudScene.SideHud(_side) : 0;
         _placing.Sort(_leftFirst);
         for (int i = 0; i < _placing.Count; i++)
         {
