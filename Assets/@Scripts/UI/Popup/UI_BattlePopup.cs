@@ -24,8 +24,6 @@ public class UI_BattlePopup : UI_Popup
 
     // 스킬 이름 (Tools/ui_text_parts/ui.py). BattleSkills.Kind 순서 — 강타·철벽·흡혈.
     public static readonly int[] SkillTextIds = { 191, 192, 193 };
-    // 배속·건너뛰기 문구 (Tools/ui_text_parts/battle.py)
-    const int HoldHintText = 352, SkipText = 353, SkipToldText = 356;
 
     // 카드 배율. 카드는 이 창 캔버스의 자식이라 캔버스가 이미 화면 높이(1080 기준)만큼 늘고 준다. 예전에는 여기서
     // 화면 폭·높이를 한 번 더 곱해서(창 모드 8, 전체 화면 4.5) 두 번 커졌다 — 1280x720 창에서는 스킬 막대가 카드
@@ -33,13 +31,6 @@ public class UI_BattlePopup : UI_Popup
     // 따로 곱해서 4:3·16:10 에서는 그림이 찌그러졌다. 배율은 하나다 (1080p 전체 화면에서 보던 크기).
     const float CardScale = 4.5f;
 
-    // Space 를 누르고 있는 동안의 배속. Shift 는 안 쓴다 — Shift+Tab(건너뛰기)이 Steam 오버레이다.
-    // const 가 아닌 것은 FastChecks.MissingUiText 가 이 타입의 정수 상수를 문구 id 로 보기 때문이다(8 을 빈 문구로 잡았다).
-    static readonly int HoldSpeed = 8;
-    static bool s_holdByMouse;      // "Space 길게" 표시를 마우스로 누르고 있다
-
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetHold() => s_holdByMouse = false;
     // 건너뛰기가 끝나지 않는 싸움(둘 다 상대를 못 깎는다)을 붙잡고 영영 돌지 않게 하는 마개. 예측(BattleForecast)과 같은 600초.
     const float MaxSkipSeconds = 600f;
     const float HitStopSeconds = 0.07f;         // 치명타 한 대에 전투 시계를 세우는 실시간
@@ -49,7 +40,6 @@ public class UI_BattlePopup : UI_Popup
     // HeroReady_SFX 는 레벨 업, Defense_SFX 는 막았다는 소리다. 전용 소리(기획 §8 "crit")가 오면 이 두 줄만 바꾼다(높이 1).
     const string CritSound = "HeroAttack0_SFX";
     const float CritPitch = 0.8f;
-    const string SkipToldPref = "SKIP_TOLD";    // 건너뛰기를 알렸다 (처음 한 번만)
 
     BattleStepper _battle;
     bool _ending;
@@ -63,7 +53,6 @@ public class UI_BattlePopup : UI_Popup
     bool _skipping;         // 끝까지 돌리는 중(돌린 뒤) — 한 대마다의 연출을 끈다
     bool _struck;           // 플레이어가 한 번이라도 때렸다 (LastBattle.FirstHitCrit)
     float _hitStopUntil;    // 이 실시간까지 전투 시계를 세운다 (치명타)
-    GameObject _skipButton;
 
     /// <summary>승부가 났다. 닫히기까지 0.3초가 남아 있어도 이제 아무것도 바꾸지 못한다 (스킬 포함).</summary>
     public bool BattleOver => _ending || _battle == null || _battle.Finished;
@@ -71,8 +60,7 @@ public class UI_BattlePopup : UI_Popup
     /// <summary>
     /// 지금 전투 시계가 FixedUpdate 한 번에 몇 걸음 도는가. 걸음 수만 늘리므로 결과는 같다 — 예측(BattleForecast)도 같은 시계다.
     ///   봇이 돌면                   봇의 값 (AutoPlayer 가 GameManager.GameSpeed 에 8·16 을 넣는다) — 녹화·검증은 예전 그대로
-    ///   Space 를 누르는 동안        8
-    ///   그 밖에는                   설정(GameSettings.BattleSpeed 1·2·4) — 1배를 고르면 1배다(목걸이는 이제 배속을 주지 않는다)
+    ///   사람이면                    설정(GameSettings.BattleSpeed 1·2·4) — 1배를 고르면 1배다(목걸이는 이제 배속을 주지 않는다)
     /// 전투 소리의 높이(SoundManager)도 이것을 따른다.
     /// </summary>
     public static int Speed
@@ -81,14 +69,12 @@ public class UI_BattlePopup : UI_Popup
         {
             if (GameEvents.IsAutoPlaying)
                 return Mathf.Max(1, Managers.Game.GameSpeed);
-            // 단추가 실제로 눌려 있을 때만 — 누른 채 창을 떠나면(알트탭) 뗌이 오지 않아 8배속이 남는다
-            if (GameKeys.Held(KeyCode.Space) || (s_holdByMouse && Input.GetMouseButton(0)))
-                return HoldSpeed;
+            // Space 길게 8배속·Tab 건너뛰기는 12-04 오너 "없애" 로 뺐다. 건너뛰기(Skip)는 봇(AutoPlayer.ForceSkipAll)만 쓴다.
             return GameSettings.BattleSpeed;
         }
     }
 
-    /// <summary>건너뛸 수 있는 싸움인가 — 보스가 아니고 치명 수업을 봤다. 봇(AutoPlayer.ForceSkipAll)이 스킬 대신 건너뛸지 본다.</summary>
+    /// <summary>건너뛸 수 있는 싸움인가 — 보스가 아니고 치명 수업을 봤다. 봇(AutoPlayer.ForceSkipAll)만 쓴다 — 사람의 Tab 은 12-04 에 뺐다.</summary>
     public bool SkipAllowed => _skipAllowed;
 
     /// <summary>지금 건너뛸 수 있는가. 건너뛸 수 있는 싸움이고, 아직 승부가 안 났고, 두 카드가 섰고,
@@ -155,7 +141,6 @@ public class UI_BattlePopup : UI_Popup
         };
 
         BuildSkillBar();
-        BuildSpeedHint();
         return true;
     }
 
@@ -265,85 +250,18 @@ public class UI_BattlePopup : UI_Popup
     }
     #endregion
 
-    #region 배속·건너뛰기 안내
-    // 스킬 막대와 같은 줄에 둔다 — 막대 바로 위는 카드 이름 줄이다. 왼쪽에 "Space 길게: 8배속" 을 늘 띄우고, 오른쪽에는
-    // 건너뛸 수 있는 동안만 누를 수 있는 "Tab: 건너뛰기" 단추를 세운다(Update 가 CanSkip 으로 켜고 끈다). 스킬 막대와 같은 틀·글꼴.
-    const float HintWidth = 360f;
-    static readonly Color Soft = new Color32(200, 206, 220, 255);
-    static readonly Color Gold = new Color32(240, 210, 138, 255);
 
-    void BuildSpeedHint()
-    {
-        TMP_FontAsset font = CodeUI.NumberFont;
-        Material outline = CodeUI.Outlined(font, 0.2f);
-
-        // 막대가 없으면(계약 전) 그 자리 가운데.
-        bool bar = _skillSlots != null;
-        TextMeshProUGUI hold = CodeUI.NewText(transform, "SpeedHint", font, 22f, Soft,
-            bar ? TextAlignmentOptions.Right : TextAlignmentOptions.Center);
-        hold.fontSharedMaterial = outline;
-        CodeUI.Place(hold.rectTransform, new Vector2(0.5f, 0f), new Vector2(bar ? 1f : 0.5f, 0f),
-            new Vector2(bar ? -(SkillBarWidth / 2f + SkillGap) : 0f, SkillBottom), new Vector2(HintWidth, SkillHeight));
-        PromptText.Set(CodeUI.Fit(hold, 12f), HoldHintText);
-        // 표시를 누르고 있어도 8배속(11-28) — Space 만 받아서 마우스만 쥔 사람은 쓸 수 없었다. 창이 닫히면 풀린다(OnDestroy).
-        hold.raycastTarget = true;
-        hold.gameObject.BindEvent(() => s_holdByMouse = true, type: Define.UIEvent.PointerDown);
-        hold.gameObject.BindEvent(() => s_holdByMouse = false, type: Define.UIEvent.PointerUp);
-
-        if (_skipAllowed == false)
-            return;
-
-        Sprite art = SlotArt();
-        Image button = CodeUI.NewImage(transform, "SkipButton", art, art != null ? Color.white : new Color(0.1f, 0.12f, 0.18f, 0.9f), true);
-        button.raycastTarget = true;
-        CodeUI.Place(button.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 0f),
-            new Vector2(SkillBarWidth / 2f + SkillGap, SkillBottom), new Vector2(SkillWidth, SkillHeight));
-        TextMeshProUGUI label = CodeUI.NewText(button.transform, "Label", font, 26f, Color.white, TextAlignmentOptions.Center);
-        label.fontSharedMaterial = outline;
-        CodeUI.Stretch(label.rectTransform).offsetMin = new Vector2(20f, 0f);
-        label.rectTransform.offsetMax = new Vector2(-20f, 0f);
-        PromptText.Set(CodeUI.Fit(label, 14f), SkipText);
-        button.gameObject.BindEvent(Skip);
-        _skipButton = button.gameObject;
-        _skipButton.SetActive(false);
-
-        // 처음 건너뛸 수 있게 된 싸움에서 한 번, 화면 위쪽 띠로 알린다 — 결과는 예측 그대로다. 막지 않고 5초 뒤 사라진다.
-        // 봇은 이 한 번을 쓰지 않는다(사람이 볼 몫). 띠는 이 창의 자식이라 창과 함께 사라진다 — 알렸다고 적는 것은 띠가 4초를
-        // 다 채워 옅어지기 시작할 때나 건너뛰기를 직접 써 봤을 때(Skip)다. 띄울 때 적으면 짧은 싸움·곧바로 건너뛴 싸움에서
-        // 한 줄뿐인 설명을 거의 못 본 채 영영 잃었다.
-        if (GameEvents.IsAutoPlaying || PlayerPrefs.GetInt(SkipToldPref, 0) != 0)
-            return;
-        Image band = CodeUI.NewImage(transform, "SkipTold", null, new Color(0f, 0f, 0f, 0.6f));
-        CodeUI.Place(band.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(1200f, 56f));
-        TextMeshProUGUI told = CodeUI.NewText(band.transform, "Text", font, 26f, Gold, TextAlignmentOptions.Center);
-        told.fontSharedMaterial = outline;
-        CodeUI.Stretch(told.rectTransform);
-        PromptText.Set(CodeUI.Fit(told, 14f), SkipToldText);
-        // OnStart 는 지연(4초)이 끝난 뒤에 불린다. 그 전에 창이 닫히면 SetLink 가 트윈을 죽여 다음 싸움에서 다시 띄운다.
-        band.gameObject.AddComponent<CanvasGroup>().DOFade(0f, 1f).SetDelay(4f).SetLink(band.gameObject)
-            .OnStart(() => PlayerPrefs.SetInt(SkipToldPref, 1));
-    }
-
-    #endregion
-
-    /// <summary>전투 중 액티브 스킬 입력. 1 강타 / 2 철벽 / 3 흡혈. Tab 은 건너뛰기.
+    /// <summary>전투 중 액티브 스킬 입력. 1 강타 / 2 철벽 / 3 흡혈.
     ///
     /// 전투는 자동으로 굴러가므로 스킬은 "어디에 끼어드느냐" 가 전부다.
     /// 셋 다 층마다 한 번뿐이라(BattleSkills), 이 싸움에 쓸지 이 층의 더 비싼 싸움에 아낄지가 판단거리가 된다.</summary>
     void Update()
     {
         PaintSkills();
-        if (_skipButton != null)
-            _skipButton.SetActive(CanSkip);
         // 치명타 수업(StoryDirector)이 전투를 세워 두고 말하는 동안은 키도 받지 않는다 — 시계는 멈췄는데 스킬만 들어가면 안 된다.
         if (StoryDirector.HoldsBattle)
         {
             _heldAt = Time.unscaledTime;
-            return;
-        }
-        if (GameKeys.Down(KeyCode.Tab) && CanSkip)
-        {
-            Skip();
             return;
         }
         if (GameKeys.Down(KeyCode.Alpha1))
@@ -398,7 +316,7 @@ public class UI_BattlePopup : UI_Popup
     }
 
     /// <summary>
-    /// 이 싸움을 지금 끝까지 돌린다 (Tab·단추·봇). 같은 전투 시계(BattleStepper)를 같은 걸음(Time.fixedDeltaTime)으로 한 프레임에
+    /// 이 싸움을 지금 끝까지 돌린다 (봇만 — 사람의 Tab·단추는 12-04 에 뺐다). 같은 전투 시계(BattleStepper)를 같은 걸음(Time.fixedDeltaTime)으로 한 프레임에
     /// 끝까지 — 한 대마다의 연출만 끄고, 쓰러짐은 평소 길을 그대로 탄다: UI_MonsterCard.Dead(경험치·레벨·MonsterActiveDic·보상·
     /// MarkDead)·UI_PlayerCard.Dead(게임오버)가 OnDeadAction 으로 불리고 BattleEnd → CoBattleEnd 가 창을 닫는다. 그래서 끝난 상태
     /// (HP·경험치·레벨·치명 횟수·방어 게이지·죽은 표시·보상)가 끝까지 지켜본 것과 똑같다. 창은 0.3초 뒤 닫힌다.
@@ -431,10 +349,6 @@ public class UI_BattlePopup : UI_Popup
         }
 
         LastBattle.Skipped = true;
-        // 써 봤으면 알린 것이다 — 안 적으면 늘 곧바로 건너뛰는 사람에게 띠가 매번 번쩍인다.
-        // 건너뛴 싸움의 값("체력 -N / 예측 -N" 띠)은 12-01 오너 "진짜 별로로 보여. 없애" 로 뺐다 — 값은 HUD 체력과 맵 위 예측이 이미 말한다.
-        if (GameEvents.IsAutoPlaying == false)
-            PlayerPrefs.SetInt(SkipToldPref, 1);
         playerCard.Refresh();
         monsterCard.Refresh();
     }
@@ -464,7 +378,6 @@ public class UI_BattlePopup : UI_Popup
 
     void OnDestroy()
     {
-        s_holdByMouse = false;      // 누른 채 전투가 끝나면 뗌이 오지 않는다 — 다음 전투가 8배속으로 시작하지 않게
         ShowWorld();
         _battle?.Dispose();
         // 메뉴에서 다시 시작하거나 타이틀로 나가면 전투가 끝나지 않은 채 파괴된다 — 남은 구독이 다음 전투를 닫으면 안 된다.

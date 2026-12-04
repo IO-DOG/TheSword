@@ -10,8 +10,8 @@ fonts - so no up/down arrows (the stick picks rows) and no menu/view symbols.
 
 # keyboard id -> pad id. ui_text bakes this into GeneratedUiText.PadTwin.
 TWIN = {
-    143: 660, 144: 661, 145: 662, 274: 663, 275: 664, 288: 665, 300: 666, 352: 667,
-    353: 668, 356: 669, 381: 670, 382: 671, 480: 672, 481: 673, 535: 674, 204: 675,
+    143: 660, 144: 661, 145: 662, 274: 663, 275: 664, 288: 665, 300: 666,
+    381: 670, 382: 671, 480: 672, 481: 673, 535: 674, 204: 675,
     302: 676,
 }
 
@@ -33,12 +33,6 @@ TEXT = {
     665: ("스틱으로 층 고르기   A 이동   LB / B 닫기", "Stick Choose a floor   A Go   LB / B Close",
           "スティック 階を選ぶ   A 移動   LB / B 閉じる", "摇杆 选择楼层   A 前往   LB / B 关闭"),
     666: ("스틱으로 고른 뒤 A", "Pick with the stick then press A", "スティックで選んでからA", "用摇杆选择后按A"),
-    667: ("RT 길게: 8배속", "Hold RT: 8x speed", "RT 長押し: 8倍速", "按住 RT: 8倍速"),
-    668: ("LB: 건너뛰기", "LB: Skip", "LB: スキップ", "LB: 跳过"),
-    669: ("이제 LB 로 전투를 건너뛸 수 있습니다. 결과는 예측 그대로입니다.",
-          "You can now skip fights with LB. The result is exactly as forecast.",
-          "これからはLBで戦闘をスキップできます。結果は予測どおりです。",
-          "现在可以按 LB 跳过战斗。结果与预测完全一致。"),
     670: ("LB 길게: 건너뛰기", "Hold LB: skip", "LB長押し: スキップ", "长按LB: 跳过"),
     671: ("LB: 건너뛰기 (본 장면)", "LB: skip (seen)", "LB: スキップ (既読)", "LB: 跳过 (已读)"),
     672: ("←→ 고르기  A 받기  B 지나간다", "←→ choose  A receive  B pass",

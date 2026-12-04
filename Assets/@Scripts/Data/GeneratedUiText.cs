@@ -17,9 +17,6 @@ public static class GeneratedUiText
             case 146: return new[] { "Taking one reward removes the other.", "둘 중 하나를 얻으면 다른 보상은 사라집니다.", "Taking one reward removes the other.", "片方を取ると、もう片方の報酬は消えます。", "领取一个奖励后，另一个奖励将消失。" }[language >= 0 && language <= 4 ? language : 0];
             case 350: return new[] { "Battle speed", "전투 속도", "Battle speed", "戦闘速度", "战斗速度" }[language >= 0 && language <= 4 ? language : 0];
             case 351: return new[] { "{0}x", "{0}배속", "{0}x", "{0}倍速", "{0}倍速" }[language >= 0 && language <= 4 ? language : 0];
-            case 352: return new[] { "Hold Space: 8x speed", "Space 길게: 8배속", "Hold Space: 8x speed", "Space 長押し: 8倍速", "按住 Space: 8倍速" }[language >= 0 && language <= 4 ? language : 0];
-            case 353: return new[] { "Tab: Skip", "Tab: 건너뛰기", "Tab: Skip", "Tab: スキップ", "Tab: 跳过" }[language >= 0 && language <= 4 ? language : 0];
-            case 356: return new[] { "You can now skip fights with Tab. The result is exactly as forecast.", "이제 Tab 으로 전투를 건너뛸 수 있습니다. 결과는 예측 그대로입니다.", "You can now skip fights with Tab. The result is exactly as forecast.", "これからはTabで戦闘をスキップできます。結果は予測どおりです。", "现在可以按 Tab 跳过战斗。结果与预测完全一致。" }[language >= 0 && language <= 4 ? language : 0];
             case 630: return new[] { "Fonts", "글꼴", "Fonts", "フォント", "字体" }[language >= 0 && language <= 4 ? language : 0];
             case 631: return new[] { "Silver by Poppy Works (CC BY 4.0)", "Silver - Poppy Works (CC BY 4.0)", "Silver by Poppy Works (CC BY 4.0)", "Silver - Poppy Works (CC BY 4.0)", "Silver - Poppy Works (CC BY 4.0)" }[language >= 0 && language <= 4 ? language : 0];
             case 632: return new[] { "DNF Bit Bit v2 by Neople", "DNF Bit Bit v2 - Neople", "DNF Bit Bit v2 by Neople", "DNF Bit Bit v2 - Neople", "DNF Bit Bit v2 - Neople" }[language >= 0 && language <= 4 ? language : 0];
@@ -244,9 +241,6 @@ public static class GeneratedUiText
             case 664: return new[] { "View: Monster Manual   LS: Forecast", "View: 몬스터 도감   LS: 예측 표시", "View: Monster Manual   LS: Forecast", "View: モンスター図鑑   LS: 予測表示", "View: 怪物图鉴   LS: 预测显示" }[language >= 0 && language <= 4 ? language : 0];
             case 665: return new[] { "Stick Choose a floor   A Go   LB / B Close", "스틱으로 층 고르기   A 이동   LB / B 닫기", "Stick Choose a floor   A Go   LB / B Close", "スティック 階を選ぶ   A 移動   LB / B 閉じる", "摇杆 选择楼层   A 前往   LB / B 关闭" }[language >= 0 && language <= 4 ? language : 0];
             case 666: return new[] { "Pick with the stick then press A", "스틱으로 고른 뒤 A", "Pick with the stick then press A", "スティックで選んでからA", "用摇杆选择后按A" }[language >= 0 && language <= 4 ? language : 0];
-            case 667: return new[] { "Hold RT: 8x speed", "RT 길게: 8배속", "Hold RT: 8x speed", "RT 長押し: 8倍速", "按住 RT: 8倍速" }[language >= 0 && language <= 4 ? language : 0];
-            case 668: return new[] { "LB: Skip", "LB: 건너뛰기", "LB: Skip", "LB: スキップ", "LB: 跳过" }[language >= 0 && language <= 4 ? language : 0];
-            case 669: return new[] { "You can now skip fights with LB. The result is exactly as forecast.", "이제 LB 로 전투를 건너뛸 수 있습니다. 결과는 예측 그대로입니다.", "You can now skip fights with LB. The result is exactly as forecast.", "これからはLBで戦闘をスキップできます。結果は予測どおりです。", "现在可以按 LB 跳过战斗。结果与预测完全一致。" }[language >= 0 && language <= 4 ? language : 0];
             case 670: return new[] { "Hold LB: skip", "LB 길게: 건너뛰기", "Hold LB: skip", "LB長押し: スキップ", "长按LB: 跳过" }[language >= 0 && language <= 4 ? language : 0];
             case 671: return new[] { "LB: skip (seen)", "LB: 건너뛰기 (본 장면)", "LB: skip (seen)", "LB: スキップ (既読)", "LB: 跳过 (已读)" }[language >= 0 && language <= 4 ? language : 0];
             case 672: return new[] { "←→ choose  A receive  B pass", "←→ 고르기  A 받기  B 지나간다", "←→ choose  A receive  B pass", "←→ 選ぶ  A 受け取る  B 通り過ぎる", "←→ 选择  A 领取  B 离开" }[language >= 0 && language <= 4 ? language : 0];
@@ -331,9 +325,6 @@ public static class GeneratedUiText
             case 275: return 664;
             case 288: return 665;
             case 300: return 666;
-            case 352: return 667;
-            case 353: return 668;
-            case 356: return 669;
             case 381: return 670;
             case 382: return 671;
             case 480: return 672;

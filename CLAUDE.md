@@ -208,8 +208,7 @@ Unity.exe -quit -batchmode -nographics -projectPath . -executeMethod GameBuild.W
 - 출시 준비물은 `Steam/` 에 있다 — `README.md`(순서·날짜·클라우드·AI 공개), 업적·통계 표, Rich Presence VDF,
   SteamPipe 스크립트(`scripts/upload.ps1`), 다섯 언어 스토어 문구, Deck 조작표. `python Steam/check_steam.py` 가
   서로 맞는지 본다.
-- **Shift 를 전투 키로 쓰지 않는다.** Shift+Tab 은 Steam 오버레이라 가속(Shift)과 건너뛰기(Tab)가 겹쳤다.
-  가속은 Space 만, Deck 은 R2 → Space.
+- **Shift 를 게임 키로 쓰지 않는다.** Shift+Tab 은 Steam 오버레이다(Tab 은 워프·대사 건너뛰기).
 - 업적 20개(`Steam/achievements.csv`)·통계 4·Rich Presence(`mode` normal/tower)·순위표 `LB_NORMAL_V7`/`LB_TOWER_V7`
   (오름차순, 최고만). 점수는 받자마자 PlayerPrefs `STEAM_PENDING_SCORE` 에 적고 Steam 이 받았다고 할 때 지운다 —
   Steam 없이 끝낸 판도 다음에 붙을 때 올라간다. 콘텐츠 판(MapData)을 바꾸면 `_V` 를 올린다.
@@ -277,7 +276,7 @@ Unity.exe -quit -batchmode -nographics -projectPath . -executeMethod GameBuild.W
   사과·물약이 먹혔다(2026-11-12 오너, 재현 15/15 → 0/38).
 
 **마우스만으로도 끝까지 간다**(11-28 전수 조사): 본편 흐름(타이틀·대사·선택지·HUD·전투·결산·죽음·결말)은 전부 클릭을 받는다. 키만 받던 네 곳에 마우스 길을 냈다 —
-전투의 스킬 칸(클릭)과 "Space 길게" 표시(누르고 있으면 8배속), 이야기의 건너뛰기 표시(누르고 있으면 Tab 을 누른 것 — `StoryUI.SkipHintHeld`. 그 판을 누른 클릭은 대사 넘김으로 안 센다 — `NextPressed`, 11-30), 지난 대사 창의 ← → (쪽 넘기기),
+전투의 스킬 칸(클릭), 이야기의 건너뛰기 표시(누르고 있으면 Tab 을 누른 것 — `StoryUI.SkipHintHeld`. 그 판을 누른 클릭은 대사 넘김으로 안 센다 — `NextPressed`, 11-30), 지난 대사 창의 ← → (쪽 넘기기),
 타이틀의 불러오기 실패 화면(클릭 = 다시). 누르고 있는 것은 **단추가 실제로 눌려 있을 때만**(`Input.GetMouseButton(0)`) 센다 — 누른 채 창을 떠나면 뗌이 오지 않는다.
 새 화면·새 키 기능을 더하면 마우스 길도 같이 낸다(`Steam/README.md` 7.1 의 접근성 답이 여기에 걸려 있다).
 
@@ -521,8 +520,8 @@ Unity.exe -projectPath . -executeMethod MapDecoSetup.Build
 붙어 있어, 발이 체력바 틀 뒤로 81px 가라앉았다(11-11 오너). 그려진 아래끝(`sprite.vertices`)을 그림 배경(`BattleUI_CharacterBG`)의 아래끝 = 주인공이 선 선에 맞춘다.
 
 **배속과 건너뛰기도 같은 시계다.** 한 판의 37% 가 전투를 지켜보는 시간이었다(비슷한 3D 마탑의 악평 1순위가
-"전투를 못 건너뛴다"). 설정의 전투 속도 1·2·4배(기본 2), Space 를 누르는 동안 8배. **건너뛰기(Tab)** 는 같은
-`BattleStepper` 를 한 프레임에 끝까지 돌리고(한 대마다의 연출만 끈다) 끝은 보통 전투와 같은 길(`UI_MonsterCard.Dead`
+"전투를 못 건너뛴다"). 설정의 전투 속도 1·2·4배(기본 2). **사람의 Space 8배속·Tab 건너뛰기는 12-04 오너 "없애" 로 뺐다** —
+건너뛰기(`UI_BattlePopup.Skip`)는 봇만 쓴다: 같은 `BattleStepper` 를 한 프레임에 끝까지 돌리고(한 대마다의 연출만 끈다) 끝은 보통 전투와 같은 길(`UI_MonsterCard.Dead`
 → 경험치·드랍·`MarkDead`)로 간다 — 그래서 결과가 예측 그대로다. 치명타 수업(3~4층)을 본 뒤, 보스가 아닐 때만 열린다.
 봇은 `AutoPlayer.ForceSkipAll = true` 로 건너뛰며 돌 수 있고, 줄 끝에 "(건너뜀)" 을 붙여 예측 대조를 그대로 찍는다.
 목걸이는 이제 배속을 주지 않는다 — 설정이 자유라서 1배를 고르면 1배다. 효과음 높이는 배속을 따르되 1.3 에서 멈춘다.
