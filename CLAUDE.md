@@ -528,7 +528,7 @@ Unity.exe -projectPath . -executeMethod MapDecoSetup.Build
 
 **스킬(강타·철벽·흡혈)은 층마다 한 번씩이다**(`BattleSkills`). 처음 오는 층에 들어설 때 다시 찬다 — `PortalController.LoadingAndWarp`
 가 체크포인트(`EnterFloor`)보다 먼저 `RefillForFloor` 를 부른다. 다녀온 층(내려가기·워프)으로는 안 찬다. 쓴 것은
-`CurPlayerData.SkillsUsed`(비트)라 체크포인트에 같이 남고, HUD 체력 칸 위에 이 층에 남은 스킬이 보인다. 전투창의 스킬 칸은 주인공 카드 왼쪽의 그림 셋이다(12-04 오너 "스킬칸도 ai스러우니" — 게이지 테두리 안에 칼·방패·하트, 구석에 키, 이름은 올리면). 눌러도 쓴다(11-28, `UI_BattlePopup.TryUseSkill` — 키 1·2·3 과 같은 문. 마우스만 쥔 사람은 누를 길이 없었다). 예전에는 전투마다
+`CurPlayerData.SkillsUsed`(비트)라 체크포인트에 같이 남고, HUD 체력 칸 위에 이 층에 남은 스킬이 보인다. 전투창의 스킬 칸은 주인공 카드 왼쪽의 룬 돌판 셋이다(12-04 오너 "스킬칸도 ai스러우니" → "아직 어색하니 디벨롭해" — 맵 룬과 같은 그림(`Tilemap_Rune*`, 어드레서블에는 텍스처로 올려 `UI_BattlePopup.RuneFrames` 가 여섯 칸을 오린다)을 4배로, 카드 그림 배경과 같은 어두운 판 위에. 쓸 수 있으면 반짝이고 쓴 것은 멈추고 어둡다. 구석에 키, 이름은 올리면. 첫판의 게이지 테두리 안 칼·방패는 카드 게이지가 셋 더 붙은 것처럼 읽혔다). 눌러도 쓴다(11-28, `UI_BattlePopup.TryUseSkill` — 키 1·2·3 과 같은 문. 마우스만 쥔 사람은 누를 길이 없었다). 예전에는 전투마다
 찼는데, 시작하자마자 셋을 누르면 싸움값이 기준의 5% 로 떨어져 별·점수가 "스킬을 눌렀나" 로 갈렸다(재미 검증 v2 R1).
 예측은 그대로 스킬 없이 잰다. `LastBattle.SkillsUsed` 는 그 싸움에서 실제로 쓴 것만이다(`BattleSkills.Use`).
 

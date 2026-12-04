@@ -59,6 +59,11 @@ public static class AddressableSetup
         { "BossCh3.sprite", "Assets/@Resources/Sprites/Boss/BossCh3.png" },
         { "BossCh4.sprite", "Assets/@Resources/Sprites/Boss/BossCh4.png" },
 
+        // 전투창 스킬 칸의 룬 돌판(UI_BattlePopup.RuneFrames, 12-04) — 맵의 룬은 애니메이션 클립이 데려가 주소가 없었다. 텍스처로 읽어 여섯 칸을 오린다(".sprite" 로 올리면 파일 이름과 같은 스프라이트를 찾다 선로드가 멈춘다).
+        { "Tilemap_RuneATK", "Assets/@Resources/Sprites/Item/Tilemap_RuneATK.png" },
+        { "Tilemap_RuneDEF", "Assets/@Resources/Sprites/Item/Tilemap_RuneDEF.png" },
+        { "Tilemap_RuneHP", "Assets/@Resources/Sprites/Item/Tilemap_RuneHP.png" },
+
         // 왕좌 몬스터 둘레의 옅은 빛(MonsterRim, 12-01) — 셰이더는 이 재질이 빌드로 데려간다.
         { "MonsterRimMat", "Assets/@Resources/Materials/MonsterRimMat.mat" },
     };
