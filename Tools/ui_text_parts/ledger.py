@@ -1,13 +1,11 @@
 """The Sword's Ledger: band tally and altar, fullness gauge, run card (ids 470-529).
 
-C# constants: UI_TallyPopup (470-481), UI_GameScene (490-492), UI_EndingScene (500-504).
+C# constants: UI_TallyPopup (471-479, 485-489, 493-495), UI_DemoEndPopup (474), UI_LedgerPopup (481), UI_GameScene (490-492), UI_EndingScene (500-504).
 Same rules as battle.py: no newlines, commas or '^'; Korean and English stay inside the glyphs of
 both pixel fonts (DNFBitBitv2 SDF, Silver SDF) - no middle dot, em dash, minus sign or multiplication sign.
 """
 
 TEXT = {
-    # UI_TallyPopup title: {0}~{1} = first and last floor of the band (1~5, 6~10 ...)
-    470: ("{0}~{1}층 결산", "Floors {0}-{1}: tally", "{0}〜{1}階の決算", "第{0}~{1}层 结算"),
     # foretold (sum of the eye's numbers) / paid (HP actually lost) / par (the designed price). Also the run card.
     471: ("예언 {0}  치름 {1}  기준 {2}", "Foretold {0}  Paid {1}  Par {2}",
           "予言 {0}  支払い {1}  基準 {2}", "预言 {0}  付出 {1}  基准 {2}"),
@@ -15,13 +13,8 @@ TEXT = {
     # (this band's StarGood / StarGreat of par - per band, from Tools/fun_sim.py [7])
     472: ("★ 통과  ★★ 치름 {0} 이하  ★★★ 치름 {1} 이하", "★ cleared  ★★ paid {0} or less  ★★★ paid {1} or less",
           "★ 突破  ★★ 支払い{0}以下  ★★★ 支払い{1}以下", "★ 通过  ★★ 付出不超过{0}  ★★★ 付出不超过{1}"),
-    # {0} = trait names of the next five floors (joined in C#)
-    473: ("다음 다섯 층: {0}", "Next five floors: {0}", "この先5階分: {0}", "接下来五层：{0}"),
     # altar at the stairs
     474: ("제단", "Altar", "祭壇", "祭坛"),
-    # {0} = price in % of max HP (10 + n(n-1))
-    475: ("최대 체력의 {0}%를 바치고 하나를 받는다", "Offer {0}% of max HP to receive one",
-          "最大体力の{0}%を捧げて一つ受け取る", "献上最大生命的{0}%换取一项"),
     # {0} = HP paid
     476: ("체력 -{0}", "HP -{0}", "体力 -{0}", "生命 -{0}"),
     477: ("지나간다", "Pass", "通り過ぎる", "离开"),
@@ -30,14 +23,25 @@ TEXT = {
           "体力が足りない: 捧げた後も{0}以上残す必要がある", "生命不足：献上后须剩余{0}以上"),
     # after buying: {0} = "공격 +3" (feel.py 410/411)
     479: ("받았다: {0}", "Received: {0}", "受け取った: {0}", "获得：{0}"),
-    480: ("←→ 고르기  Enter 받기  Esc 지나간다", "←→ choose  Enter receive  Esc pass",
-          "←→ 選ぶ  Enter 受け取る  Esc 通り過ぎる", "←→ 选择  Enter 领取  Esc 离开"),
     481: ("Enter 계속", "Enter continue", "Enter 続ける", "Enter 继续"),
-    # band record (Records.SubmitBand): this band's score = round(1000 * paid / par) as the run card's 502 - lower is better.
-    # {0} = this time / {1} = the best before this time. 483 when there was none. 484 is appended in gold when {0} beats {1}.
-    482: ("점수 {0}  지난 최고 {1}", "Score {0}  Previous best {1}", "スコア {0}  これまでのベスト {1}", "分数 {0}  此前最佳 {1}"),
-    483: ("점수 {0}  첫 기록", "Score {0}  First record", "スコア {0}  初記録", "分数 {0}  首次记录"),
     484: ("새 기록", "New best", "新記録", "新纪录"),
+
+    # UI_TallyPopup (12-04 - the sword says it in the dialogue box instead of a panel of numbers). Its voice: short and dry.
+    # {0}~{1} = the band's floors / {2} = HP paid in the band
+    485: ("{0}~{1}층. 치른 피 {2}.", "Floors {0}-{1}. Blood paid: {2}.", "{0}〜{1}階。払った血は{2}。", "第{0}~{1}层。付出的血：{2}。"),
+    # after 485: paid against par ({0} = the difference)
+    486: ("기준보다 {0} 덜.", "{0} under par.", "基準より{0}少ない。", "比基准少{0}。"),
+    487: ("기준보다 {0} 더.", "{0} over par.", "基準より{0}多い。", "比基准多{0}。"),
+    488: ("기준 그대로.", "Right on par.", "基準どおり。", "正好是基准。"),
+    # appended in gold when this band's score beats the best before it (Records.SubmitBand)
+    489: ("지난번보다 낫다.", "Better than last time.", "前より良い。", "比上次好。"),
+    # a band with no par (nothing to count): just the floors
+    493: ("{0}~{1}층.", "Floors {0}-{1}.", "{0}〜{1}階。", "第{0}~{1}层。"),
+    # {0} = trait names of the next five floors (joined in C#)
+    494: ("다음 다섯 층엔 {0}.", "Next five floors: {0}.", "次の五階は{0}。", "接下来五层：{0}。"),
+    # the altar at the stairs: {0} = price in % of max HP (10 + n(n-1))
+    495: ("제단이다. 최대 체력의 {0}%를 바치면 하나를 준다.", "An altar. Offer {0}% of max HP and it grants one.",
+          "祭壇だ。最大体力の{0}%を捧げれば一つ授ける。", "是祭坛。献上最大生命的{0}%可换一项。"),
 
     # UI_GameScene fullness gauge: {0} level now, {1} this floor's par level (ParLevelIn), {2} difference (+2 / -1)
     490: ("Lv {0}  기준 {1} ({2})", "Lv {0}  Par {1} ({2})", "Lv {0}  基準 {1} ({2})", "Lv {0}  基准 {1} ({2})"),
@@ -80,7 +84,8 @@ if __name__ == "__main__":
         table = text.split("  m_CharacterTable:", 1)[1].split("\n  m_", 1)[0]
         return {int(u) for u in re.findall(r"m_Unicode: (\d+)", table)}
 
-    args = {470: 2, 471: 3, 472: 2, 473: 1, 474: 0, 475: 1, 476: 1, 477: 0, 478: 1, 479: 1, 480: 0, 481: 0, 482: 2, 483: 1, 484: 0,
+    args = {471: 3, 472: 2, 474: 0, 476: 1, 477: 0, 478: 1, 479: 1, 481: 0, 484: 0,
+            485: 3, 486: 1, 487: 1, 488: 0, 489: 0, 493: 2, 494: 1, 495: 1,
             490: 3, 491: 1, 492: 0, 500: 0, 501: 2, 502: 1, 503: 0, 504: 1, 505: 2, 506: 0, 507: 0, 508: 2}
     assert set(args) == set(TEXT), set(args) ^ set(TEXT)
     fonts = {name: glyphs(name) for name in ("Silver SDF", "DNFBitBitv2 SDF")}

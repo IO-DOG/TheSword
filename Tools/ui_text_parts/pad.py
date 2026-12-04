@@ -11,7 +11,7 @@ fonts - so no up/down arrows (the stick picks rows) and no menu/view symbols.
 # keyboard id -> pad id. ui_text bakes this into GeneratedUiText.PadTwin.
 TWIN = {
     143: 660, 144: 661, 145: 662, 274: 663, 275: 664, 288: 665, 300: 666,
-    381: 670, 382: 671, 480: 672, 481: 673, 535: 674, 204: 675,
+    381: 670, 382: 671, 481: 673, 535: 674, 204: 675,
     302: 676,
 }
 
@@ -35,8 +35,6 @@ TEXT = {
     666: ("스틱으로 고른 뒤 A", "Pick with the stick then press A", "スティックで選んでからA", "用摇杆选择后按A"),
     670: ("LB 길게: 건너뛰기", "Hold LB: skip", "LB長押し: スキップ", "长按LB: 跳过"),
     671: ("LB: 건너뛰기 (본 장면)", "LB: skip (seen)", "LB: スキップ (既読)", "LB: 跳过 (已读)"),
-    672: ("←→ 고르기  A 받기  B 지나간다", "←→ choose  A receive  B pass",
-          "←→ 選ぶ  A 受け取る  B 通り過ぎる", "←→ 选择  A 领取  B 离开"),
     673: ("A 계속", "A continue", "A 続ける", "A 继续"),
     674: ("스틱 고르기   A 시작   B 뒤로", "Stick Choose   A Start   B Back",
           "スティック 選択   A 開始   B 戻る", "摇杆 选择   A 开始   B 返回"),

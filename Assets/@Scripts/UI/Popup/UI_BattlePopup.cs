@@ -186,13 +186,21 @@ public class UI_BattlePopup : UI_Popup
         Managers.Sound.PlayByGameSpeed(Define.Sound.Effect, CritSound, CritPitch);
     }
 
-    #region 스킬 막대
-    // 1/2/3 이 무엇인지 화면에 없어서 계약 대사로만 알 수 있었다. 전투창 아래 가운데에 셋을 늘어놓고,
-    // 이 층에서 쓴 것(층마다 한 번)은 흐리게 한다. 프리팹을 고치지 않고 메뉴 단추 그림·HUD 글꼴을 빌린다(CodeUI).
-    const float SkillWidth = 230f, SkillHeight = 56f, SkillGap = 16f, SkillBottom = 36f;
+    #region 스킬 칸
+    // 12-04 오너 "1,2,3 스킬칸도 ai스러우니" — 글자 단추 막대 대신 주인공 카드 왼쪽에 세로로 카드와 같은 그림 셋: 둥근 게이지 테두리 안에
+    // 칼(강타)·방패(철벽)·하트(흡혈, HUD 체력 칸의 하트). 글자는 구석의 키(1·2·3, 패드면 X·Y·RB)뿐이고 이름은 올리면 위에 뜬다.
+    // 이 층에서 쓴 것(층마다 한 번)은 어둡게. 칸을 눌러도 쓴다(11-28 — 마우스만 쥔 사람의 길, 키와 같은 문).
+    const float SlotSize = 111f, SlotGap = 16f;     // 테두리 그림 37 의 3배
+    const float SlotFromCard = 345f;                // 카드 가운데(화면 폭 0.3·높이 0.6)에서 칸 줄 가운데까지 왼쪽으로 — 카드 반폭 260 + 틈
+    static readonly Color UsedTint = new Color(0.35f, 0.35f, 0.4f, 0.6f);
 
     CanvasGroup[] _skillSlots;
     readonly bool[] _skillPainted = new bool[BattleSkills.Count];   // 칠해 둔 "썼다"
+    TextMeshProUGUI _skillName;
+    static Sprite s_heart;          // HUD 체력 칸 그림의 왼쪽 하트를 오려 낸 것
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetHeart() => s_heart = null;
 
     void BuildSkillBar()
     {
@@ -200,29 +208,43 @@ public class UI_BattlePopup : UI_Popup
             return;
 
         TMP_FontAsset font = CodeUI.NumberFont;
-        Material outline = CodeUI.Outlined(font, 0.2f);
-        Sprite art = SlotArt();
-        float width = SkillBarWidth;
+        Material outline = CodeUI.Outlined(font, 0.25f);
+        Sprite ring = CodeUI.PrefabSprite("UI_PlayerCard", "BattleUI_GaugeFrame");
+        Sprite[] icons = { CodeUI.PrefabSprite("UI_PlayerCard", "BattleUI_Weppon0_0"), CodeUI.PrefabSprite("UI_PlayerCard", "BattleUI_Shield0_0"), Heart() };
+        float height = SlotSize * BattleSkills.Count + SlotGap * (BattleSkills.Count - 1);
+        // 주인공 카드(Init 이 화면 폭 0.3·높이 0.6 에 세운다) 왼쪽
         RectTransform bar = CodeUI.Place(CodeUI.NewRect(transform, "SkillBar"),
-            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, SkillBottom), new Vector2(width, SkillHeight));
+            new Vector2(0.3f, 0.6f), new Vector2(0.5f, 0.5f), new Vector2(-SlotFromCard, 0f), new Vector2(SlotSize, height));
+
+        _skillName = CodeUI.NewText(bar, "Name", CodeUI.ProseFont, 60f, Color.white, TextAlignmentOptions.Bottom);
+        _skillName.fontSharedMaterial = CodeUI.Outlined(CodeUI.ProseFont, 0.25f);
+        CodeUI.Place(_skillName.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(360f, 70f));
+        _skillName.text = "";
 
         _skillSlots = new CanvasGroup[BattleSkills.Count];
         for (int i = 0; i < BattleSkills.Count; i++)
         {
-            Image slot = CodeUI.NewImage(bar, $"Skill{i + 1}", art, art != null ? Color.white : new Color(0.1f, 0.12f, 0.18f, 0.9f), true);
-            CodeUI.Place(slot.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(i * (SkillWidth + SkillGap), 0f),
-                new Vector2(SkillWidth, SkillHeight));
+            Image slot = CodeUI.NewImage(bar, $"Skill{i + 1}", ring, ring != null ? Color.white : new Color(0.1f, 0.12f, 0.18f, 0.9f));
+            CodeUI.Place(slot.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -i * (SlotSize + SlotGap)),
+                new Vector2(SlotSize, SlotSize));
+            if (icons[i] != null)
+            {
+                // 그림의 제 비율(칼·방패 37x50, 하트 19x19)을 정수 배로 — 칼·방패는 테두리와 같은 3배(카드처럼 위아래로 조금 솟는다), 하트는 4배
+                Image icon = CodeUI.NewImage(slot.transform, "Icon", icons[i], Color.white);
+                Vector2 size = icons[i].rect.size * (icons[i].rect.width < 30f ? 4f : 3f);
+                CodeUI.Place(icon.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            }
 
-            TextMeshProUGUI label = CodeUI.NewText(slot.transform, "Label", font, 26f, Color.white, TextAlignmentOptions.Center);
-            label.fontSharedMaterial = outline;
-            CodeUI.Stretch(label.rectTransform).offsetMin = new Vector2(20f, 0f);
-            label.rectTransform.offsetMax = new Vector2(-20f, 0f);
+            TextMeshProUGUI key = CodeUI.NewText(slot.transform, "Key", font, 32f, new Color32(240, 210, 138, 255), TextAlignmentOptions.BottomRight);
+            key.fontSharedMaterial = outline;
+            CodeUI.Place(key.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(8f, -8f), new Vector2(70f, 40f));
             int skill = i;
-            PromptText.Set(CodeUI.Fit(label, 14f), () => $"<color=#F0D28A>{PromptText.SkillKey(skill)}</color>  {Managers.GetString(SkillTextIds[skill])}");
+            PromptText.Set(key, () => PromptText.SkillKey(skill));
 
-            // 칸을 눌러도 쓴다(11-28) — 클릭 이동으로 마우스만 쥐고 하는 사람은 1·2·3 을 누를 길이 없었다. 키와 같은 문을 지난다.
             slot.raycastTarget = true;
             slot.gameObject.BindEvent(() => TryUseSkill(skill));
+            slot.gameObject.BindEvent(() => _skillName.text = Managers.GetString(SkillTextIds[skill]), type: Define.UIEvent.PointerEnter);
+            slot.gameObject.BindEvent(() => _skillName.text = "", type: Define.UIEvent.PointerExit);
 
             _skillSlots[i] = slot.gameObject.AddComponent<CanvasGroup>();
             _skillPainted[i] = !BattleSkills.IsUsed(i);     // 처음 한 번은 반드시 칠한다
@@ -230,9 +252,20 @@ public class UI_BattlePopup : UI_Popup
         PaintSkills();
     }
 
-    static float SkillBarWidth => SkillWidth * BattleSkills.Count + SkillGap * (BattleSkills.Count - 1);
-
-    static Sprite SlotArt() => CodeUI.Sliced(CodeUI.PrefabSprite("UI_MenuPopup", "SystemUI_Button"), new Vector4(24f, 0f, 24f, 0f));
+    // HUD 체력 칸(MainUI_Status_HP 68x19)은 왼쪽 19x19 가 하트다. 같은 텍스처의 그 자리만 잘라 쓴다(복사하지 않는다).
+    static Sprite Heart()
+    {
+        if (s_heart != null)
+            return s_heart;
+        Sprite hp = CodeUI.PrefabSprite("UI_GameScene", "MainUI_Status_HP");
+        if (hp == null)
+            return null;
+        Rect r = hp.textureRect;
+        float side = Mathf.Min(r.height, r.width);
+        s_heart = Sprite.Create(hp.texture, new Rect(r.x, r.y, side, side), new Vector2(0.5f, 0.5f), hp.pixelsPerUnit);
+        s_heart.name = "MainUI_Status_HP_Heart";
+        return s_heart;
+    }
 
     // 누가 썼든(사람 키·봇의 BattleSkills.Use) 여기서 본다. 셋뿐이라 매 프레임 견줘도 싸다.
     void PaintSkills()
@@ -245,7 +278,8 @@ public class UI_BattlePopup : UI_Popup
             if (used == _skillPainted[i])
                 continue;
             _skillPainted[i] = used;
-            _skillSlots[i].alpha = used ? 0.35f : 1f;
+            foreach (Image image in _skillSlots[i].GetComponentsInChildren<Image>())
+                image.color = used ? UsedTint : Color.white;
         }
     }
     #endregion

@@ -26,7 +26,7 @@ public class UI_DemoEndPopup : UI_Popup
     public const int PAID = 564;
     public const int WISHLIST = 565;
     public const int FULL_SAVE = 566;   // 타이틀의 새 게임·이어하기 — 본편 저장은 열지도 지우지도 않는다(UI_TitleScene)
-    const int ALTAR = 474;              // "제단" — 결산 창의 제단 제목(ledger.py, UI_TallyPopup.AltarTitle)
+    const int ALTAR = 474;              // "제단" — 제단 제목(ledger.py 474 — 띠 결산은 12-04 부터 대사라 이 문구를 안 쓴다)
 
     const float Width = 1000f;
     const float Pad = 36f;
