@@ -390,7 +390,7 @@ public class ForecastOverlay : MonoBehaviour
     /// 숫자가 머리 위 0.7 유닛(60층)·옆으로 두 배(20층) 떴다(11-21). 보스는 늘 원본 그림으로 잰다.</summary>
     /// <summary>그려진 몸(촘촘한 메시의 꼭짓점이 감싼 화면 사각형) 가운데 화면 안이고 왼쪽 아래 HUD 띠·화면 옆 HUD 밖인 몫(0~1).
     /// 그림이 없으면 몸 가운데 한 점으로 0 또는 1. 옆 HUD 는 12-04 900p 9층 — 열쇠 칸 뒤에 통째로 숨은 사과 둘의 "+0" 이
-    /// 열쇠 칸 옆으로 비켜 주인 없이 떠 있었다. 가리는 것끼리는 겹치지 않는다(왼쪽 열쇠 칸은 아래 띠 위, 단추는 오른쪽).</summary>
+    /// 열쇠 칸 옆으로 비켜 주인 없이 떠 있었다. 몸 사각형에 10x10 점을 찍어 센다(단추 네모끼리 겹친다).</summary>
     static float Visible(Camera cam, Transform target, Vector3 head, float bandL, float bandR, float bandTop, Rect[] sides, int sideCount)
     {
         SpriteRenderer sr = target.GetComponentInChildren<SpriteRenderer>();
@@ -414,25 +414,26 @@ public class ForecastOverlay : MonoBehaviour
         float area = body.width * body.height;
         if (area <= 0f)
             return 0f;
-        Rect seen = Clip(body, new Rect(0f, 0f, Screen.width, Screen.height));
-        float shown = seen.width * seen.height;
-        if (bandR > bandL)
-        {
-            Rect hid = Clip(seen, Rect.MinMaxRect(bandL, 0f, bandR, bandTop));
-            shown -= hid.width * hid.height;
-        }
-        for (int h = 0; h < sideCount; h++)
-        {
-            Rect hid = Clip(seen, sides[h]);
-            shown -= hid.width * hid.height;
-        }
-        return Mathf.Max(0f, shown) / area;
-    }
-
-    static Rect Clip(Rect a, Rect b)
-    {
-        float x0 = Mathf.Max(a.xMin, b.xMin), x1 = Mathf.Min(a.xMax, b.xMax), y0 = Mathf.Max(a.yMin, b.yMin), y1 = Mathf.Min(a.yMax, b.yMax);
-        return x1 > x0 && y1 > y0 ? Rect.MinMaxRect(x0, y0, x1, y1) : Rect.zero;
+        // 점을 찍어 센다 — 옆 HUD 단추(워프·마검·가방)는 네모가 서로 겹쳐, 넓이를 하나씩 빼면 겹친 몫을 두 번 뺐다(12-04 덱 60층: 63% 보이는 놈이 47%).
+        // ponytail: 단추는 네모로 잰다(그림은 마름모) — 숨기는 쪽으로 조금 기운다. 모자라면 마름모 판정을 더한다.
+        const int N = 10;
+        Rect band = Rect.MinMaxRect(bandL, 0f, bandR, bandTop);
+        int shown = 0;
+        for (int u = 0; u < N; u++)
+            for (int v = 0; v < N; v++)
+            {
+                Vector2 p = new Vector2(body.x + (u + 0.5f) * body.width / N, body.y + (v + 0.5f) * body.height / N);
+                if (p.x < 0f || p.x > Screen.width || p.y < 0f || p.y > Screen.height)
+                    continue;
+                if (bandR > bandL && band.Contains(p))
+                    continue;
+                bool hid = false;
+                for (int h = 0; h < sideCount && !hid; h++)
+                    hid = sides[h].Contains(p);
+                if (!hid)
+                    shown++;
+            }
+        return shown / (float)(N * N);
     }
 
     static Sprite Drawn(Component c, SpriteRenderer sr)
