@@ -91,7 +91,7 @@ public class ForecastOverlay : MonoBehaviour
     UI_GameScene _hudScene;
     readonly Rect[] _hud = new Rect[2];     // 왼쪽 위 HUD 가 차지한 자리(층 이름 판, 배부름 줄)
     readonly Rect[] _bottom = new Rect[4];  // 왼쪽 아래 HUD 글자(UI_GameScene.BottomHud — 레벨·치명까지·방패·스킬)
-    readonly Rect[] _side = new Rect[5];    // 화면 옆 HUD(UI_GameScene.SideHud — 열쇠 칸 묶음 하나 + 단추 넷)
+    readonly Rect[] _side = new Rect[6];    // 화면 옆 HUD(UI_GameScene.SideHud — 열쇠 칸 묶음 하나 + 단추 넷) + 층 이름 판의 짙은 왼쪽
     bool _dirty = true;
     bool _visible;
     bool _setting;                  // GameSettings.ShowForecast. PlayerPrefs 를 매 프레임 읽지 않게 들고 있는다
@@ -571,6 +571,15 @@ public class ForecastOverlay : MonoBehaviour
             bandTop = Mathf.Max(bandTop, _bottom[h].yMax);
         }
         int sides = _hudScene != null ? _hudScene.SideHud(_side) : 0;
+        // 왼쪽 위 층 이름 판도 짙은 왼쪽은 그림을 가린다(12-04 900p 69층 — 판 밑 사과의 "+0" 이 판 아래로 밀려 주인 없이 떴다).
+        // ponytail: 판 그림(MainUI_MapNameBG)은 왼쪽에서 오른쪽으로 옅어진다 — 불투명도 0.5 를 넘는 왼쪽 30% 만 네모로 친다.
+        int sideButtons = sides;          // 비키기(ClearOfSideHud)는 옆 HUD 만 — 판 밑 숫자는 아래의 TopLeftHud 가 밑으로 내린다
+        int huds = _hudScene != null ? _hudScene.TopLeftHud(_hud) : 0;
+        if (huds > 0 && sides < _side.Length)
+        {
+            Rect plate = _hud[0];
+            _side[sides++] = new Rect(plate.x, plate.y, plate.width * 0.3f, plate.height);
+        }
         for (int i = 0; i < _used; i++)
         {
             Label label = _labels[i];
@@ -628,7 +637,6 @@ public class ForecastOverlay : MonoBehaviour
         // 같은 종 셋이 한 줄로 선다(층마다 앞 세 자리). 숫자가 칸보다 넓으면 옆 숫자에 붙어 "-42 -42 -42" 가
         // 한 덩어리로 읽혔다. 왼쪽부터 놓고, 먼저 놓인 것과 겹치면 그 위로 올린다 — 셋이면 아래·위·아래로 엇갈린다.
         // 줌을 바꾸지 않는 한 순서와 겹침이 그대로라 카메라가 따라가도 흔들리지 않는다.
-        int huds = _hudScene != null ? _hudScene.TopLeftHud(_hud) : 0;
         _placing.Sort(_leftFirst);
         for (int i = 0; i < _placing.Count; i++)
         {
@@ -639,7 +647,7 @@ public class ForecastOverlay : MonoBehaviour
             at.x = Mathf.Clamp(at.x, half, Screen.width - half);
             // 화면 옆 HUD 뒤에 가린 숫자는 먼저 화면 안쪽으로 뺀다 — 그래야 아래의 겹침 풀기가 옮긴 자리로 견준다
             // (비킨 숫자끼리 한 자리에 겹쳤다: 6층 열쇠 칸 옆의 "-9" 와 "+0", 14층 가방 단추 옆의 "-16" 와 "+0").
-            ClearOfSideHud(ref at, half, label.Size.y * scale, Gap * scale, sides);
+            ClearOfSideHud(ref at, half, label.Size.y * scale, Gap * scale, sideButtons);
             // 화면 아래쪽에 선 몬스터의 숫자가 왼쪽 아래 HUD 글자("LEVEL", "치명까지", 남은 스킬)에 얹혔다(35·72·82층) — 그 글자 위로 올린다.
             // 겹침 풀기보다 먼저 해야 올린 자리로 견준다. 두 번 도는 것은 한 글자를 비킨 자리가 옆 글자일 수 있어서다.
             for (int pass = 0; pass < 2; pass++)
@@ -676,7 +684,7 @@ public class ForecastOverlay : MonoBehaviour
             }
             // 위로 올리거나 HUD 밑으로 내린 자리가 화면 옆 HUD 의 높이에 새로 걸렸을 수 있다 — 한 번 더 뺀다.
             // ponytail: 이 두 번째에서 옮겨진 자리는 다른 숫자와 다시 견주지 않는다 — 앞에서 이미 비킨 것이 또 걸리는 드문 경우다.
-            ClearOfSideHud(ref at, half, label.Size.y * scale, Gap * scale, sides);
+            ClearOfSideHud(ref at, half, label.Size.y * scale, Gap * scale, sideButtons);
             // 위 끝·HUD 에 막혀 내려온 자리가 먼저 놓인 숫자와 다시 겹칠 수 있다(54층 — 맨 윗줄 물약의 "+0" 과 그 아래 박쥐의 "-89" 가
             // 둘 다 위 끝에 붙어 한 덩어리였다). 그때는 둘 중 아래(남쪽) 것을 밑으로 내린다 — 위의 것이 윗자리를 가져야 누구 값인지 읽힌다.
             // 늘 아래로만 가니 끝난다(guard 는 만일의 맴돌이 막이).
