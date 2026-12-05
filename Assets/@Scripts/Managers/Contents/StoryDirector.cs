@@ -292,7 +292,7 @@ public class StoryDirector : MonoBehaviour
 
     public static bool HasSeen(StoryScene scene) => Seen.Contains(scene.Id);
 
-    /// <summary>그 기능 수업(mechanic_first:…)을 이번 판에 다 봤다. 전투 건너뛰기는 치명타 수업(3~4층) 뒤에 열린다.</summary>
+    /// <summary>그 기능 수업(mechanic_first:…)을 이번 판에 다 봤다. 봇의 전투 건너뛰기(사람은 12-04 에 뺐다)는 치명타 수업(3~4층) 뒤에 열린다.</summary>
     public static bool MechanicSeen(StoryMechanic mechanic) => Unseen(mechanic).Count == 0;
 
     static void MarkSeen(StoryScene scene)

@@ -111,7 +111,7 @@ static class Program
         }
         Check(pulses == 0, $"held-over stick does not scroll a new list: {pulses}");
 
-        // 5. RT = Space (쥐면 8배속), 오른쪽 스틱 = 줌, 단추.
+        // 5. RT = Space (창에서 Enter 처럼 — 전투 8배속은 12-04 에 뺐다), 오른쪽 스틱 = 줌, 단추.
         Fresh(all);
         Step(() => { Input.Axes["PadRT"] = 0.6f; });
         Check(GameKeys.Down(KeyCode.Space) && GameKeys.Held(KeyCode.Space), "RT press");

@@ -66,7 +66,7 @@ public static class StoryUI
             s_log.RemoveAt(0);
     }
 
-    /// <summary>건너뛰기 키. 패드는 LB 다(GameKeys) — 전투 건너뛰기와 같은 키다.</summary>
+    /// <summary>건너뛰기 키. 패드는 LB 다(GameKeys) — 맵에서는 같은 키가 워프 창이다.</summary>
     public const KeyCode SkipKey = KeyCode.Tab;
     /// <summary>이만큼(실시간 초) 누르고 있으면 지금 장면을 끝까지 넘긴다.</summary>
     public const float SkipHold = 0.6f;
