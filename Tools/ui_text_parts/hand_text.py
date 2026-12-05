@@ -97,7 +97,7 @@ TEXT = {
     # +70% 였다 — ConsumableItemData 7 의 Heal 은 60 이다 (4층 분열 슬라임이 떨군다).
     128: ("약사가 귀한 약초로 따로 지은 물약.\\n쓰러진 사람도 벌떡 일으킨다.\\n체력회복 <color=#00FF7F><b>+60%</b></color>",
           "Brewed by an apothecary from rare herbs.\\nIt gets the fallen back on their feet.\\nRestores HP <color=#00FF7F><b>+60%</b></color>",
-          "薬師が貴重な薬草で特別に調合した薬。\\n倒れた者さえ飛び起きる。\\n体力回復 <color=#00FF7F><b>+60%</b></color>",
+          "薬師が貴重な薬草で特別に調合したポーション。\\n倒れた者さえ飛び起きる。\\n体力回復 <color=#00FF7F><b>+60%</b></color>",
           "药师用珍贵草药专门调制的药水。\\n倒下的人也能一下子站起来。\\n生命值恢复 <color=#00FF7F><b>+60%</b></color>"),
     129: ("신비로운 빛이 도는 물약.\\n죽은 사람도 살린다는 소문에\\n약사들이 앞다퉈 제조법을 찾는다.\\n체력회복 <color=#00FF7F><b>+100%</b></color>",
           "A potion with a strange glow.\\nRumor says it raises the dead^\\nand apothecaries race for the recipe.\\nRestores HP <color=#00FF7F><b>+100%</b></color>",
