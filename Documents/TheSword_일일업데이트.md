@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-06 (6시) — 크레디트·고지 대조와 feel 문구 교정(고칠 것 없음)
+
+- **크레디트(630~640) ↔ 실제 서드파티 폴더 ↔ `Steam/THIRD_PARTY_NOTICES.txt`**: `Assets/` 의 서드파티 폴더(Retro Arsenal·Febucci·Text Animator Extras·Demigiant·polygonTrees·SimpleNaturePack·LightRays2D·Project GAMEDEV/Essential 2D Shaders·UIEffect·ParticleEffectForUGUI·UniGLTF)와 패키지(Steamworks.NET·Newtonsoft.Json)가 크레디트와 고지 둘 다에 있다.
+  크레디트에 없는 `AssetPacks/Pine Forest_LowPoly` 는 씬·`@Resources`·어드레서블 어디서도 GUID 참조가 0 이라 빌드에 안 실린다(Resources 폴더 밖) — 그대로 맞다.
+- **feel 문구(410~415)** 네 언어 — 고칠 것 없음.
+- 검증: 문서·문구 손대지 않음. 메모리 1.1GB 라 에디터는 안 썼다. 화면 없음.
+
+---
+
 ## 2026-12-06 (5시) — HUD 스킬이 룬 돌판이 된 뒤 "스킬 글자" 라던 주석 셋 정리
 
 - 12-04 세 변경 가운데 남은 하나(HUD·전투창의 스킬이 글자 "강타 철벽 흡혈" 에서 룬 돌판 그림으로)를 저장소 전체에서 훑었다.
