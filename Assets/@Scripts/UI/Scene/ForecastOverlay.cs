@@ -558,7 +558,7 @@ public class ForecastOverlay : MonoBehaviour
         PlayerController hero = Managers.Game.Player;
         float floorY = hero != null ? hero.transform.position.y : 0f;     // 바닥 높이 — 주인공은 늘 바닥에 선다(몬스터 뿌리는 들려 있을 수 있다)
         _placing.Clear();
-        // 왼쪽 아래 HUD(레벨·치명까지·스킬 글자와 그 밑 능력치 줄)가 덮는 띠 — 몸이 그 뒤에 숨은 몬스터는 숫자도 숨긴다(12-04 덱 51·94층:
+        // 왼쪽 아래 HUD(레벨·치명까지·스킬 룬 돌판과 그 밑 능력치 줄)가 덮는 띠 — 몸이 그 뒤에 숨은 몬스터는 숫자도 숨긴다(12-04 덱 51·94층:
         // 화면 아래끝에 머리끝만 걸친 놈의 숫자가 HUD 위로 올려져 주인 없이 떠 있었다).
         if (_hudScene == null)
             _hudScene = GetComponentInParent<UI_GameScene>();
@@ -648,7 +648,7 @@ public class ForecastOverlay : MonoBehaviour
             // 화면 옆 HUD 뒤에 가린 숫자는 먼저 화면 안쪽으로 뺀다 — 그래야 아래의 겹침 풀기가 옮긴 자리로 견준다
             // (비킨 숫자끼리 한 자리에 겹쳤다: 6층 열쇠 칸 옆의 "-9" 와 "+0", 14층 가방 단추 옆의 "-16" 와 "+0").
             ClearOfSideHud(ref at, half, label.Size.y * scale, Gap * scale, sideButtons);
-            // 화면 아래쪽에 선 몬스터의 숫자가 왼쪽 아래 HUD 글자("LEVEL", "치명까지", 남은 스킬)에 얹혔다(35·72·82층) — 그 글자 위로 올린다.
+            // 화면 아래쪽에 선 몬스터의 숫자가 왼쪽 아래 HUD 글자("LEVEL", "치명까지" — 12-04 부터 남은 스킬은 룬 돌판 그림)에 얹혔다(35·72·82층) — 그 글자 위로 올린다.
             // 겹침 풀기보다 먼저 해야 올린 자리로 견준다. 두 번 도는 것은 한 글자를 비킨 자리가 옆 글자일 수 있어서다.
             for (int pass = 0; pass < 2; pass++)
             {

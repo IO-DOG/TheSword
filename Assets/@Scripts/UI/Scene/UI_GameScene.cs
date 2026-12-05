@@ -842,7 +842,7 @@ public class UI_GameScene : UI_Scene
     }
 
     /// <summary>
-    /// 화면 왼쪽 아래 HUD 의 글자(레벨, "치명까지", 방패 준비, 남은 스킬)가 실제로 찍힌 화면 자리 — 켜진 것마다. 맵 위 예측 숫자가
+    /// 화면 왼쪽 아래 HUD 의 글자(레벨, "치명까지", 방패 준비)와 남은 스킬 룬 돌판 줄(12-04 — 글자에서 그림으로)이 실제로 찍힌 화면 자리 — 켜진 것마다. 맵 위 예측 숫자가
     /// 그 글자에 얹히지 않게 위로 비키는 데 쓴다(ForecastOverlay). into 는 넷 이상.
     /// </summary>
     public int BottomHud(Rect[] into)
