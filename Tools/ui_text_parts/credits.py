@@ -19,9 +19,11 @@ TEXT = {
     633: ("고마운 에셋", "Assets", "アセット", "素材"),
     634: ("Retro Arsenal / Febucci Text Animator / DOTween",) * 4,
     635: ("polygonTrees / Simple Nature Pack",) * 4,
+    639: ("LightRays 2D / Essential 2D Shaders",) * 4,
     # group 3: open-source libraries (MIT) and where the license texts are
     636: ("오픈소스", "Open source", "オープンソース", "开源软件"),
     637: ("Steamworks.NET / UIEffect / UIParticle / Newtonsoft.Json (MIT)",) * 4,
+    640: ("UniGLTF (MIT)",) * 4,
     638: ("전체 라이선스는 게임 폴더의 THIRD_PARTY_NOTICES.txt 에 있습니다",
           "Full license texts: THIRD_PARTY_NOTICES.txt in the game folder",
           "ライセンス全文はゲームフォルダの THIRD_PARTY_NOTICES.txt にあります",
@@ -59,6 +61,6 @@ if __name__ == "__main__":
     rows = {int(n) for row in re.findall(r"new\[\] \{ ([0-9, ]+) \}", cs) for n in row.split(",")}
     assert rows == set(TEXT), sorted(rows ^ set(TEXT))
     notices = (root / "Steam/THIRD_PARTY_NOTICES.txt").read_text(encoding="ascii")
-    for needle in ("Silver", "Poppy Works", "CC BY 4.0", "SIL OPEN FONT LICENSE", "Steamworks.NET", "UIEffect", "UIParticle", "Newtonsoft"):
+    for needle in ("Silver", "Poppy Works", "CC BY 4.0", "SIL OPEN FONT LICENSE", "Steamworks.NET", "UIEffect", "UIParticle", "Newtonsoft", "LightRays 2D", "Essential 2D Shaders", "UniGLTF"):
         assert needle in notices, needle
     print(f"credits.py: {len(TEXT)} strings OK")

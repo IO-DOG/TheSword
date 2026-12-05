@@ -19,8 +19,8 @@ public class UI_StoryCreditsPopup : UI_Popup
     static readonly int[][] ThirdParty =
     {
         new[] { 630, 631, 632 },        // 글꼴
-        new[] { 633, 634, 635 },        // 에셋
-        new[] { 636, 637, 638 },        // 오픈소스 + 고지 파일 안내
+        new[] { 633, 634, 635, 639 },   // 에셋
+        new[] { 636, 637, 640, 638 },   // 오픈소스 + 고지 파일 안내
     };
     static readonly Color Soft = new Color32(174, 182, 200, 255);
 

@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-12-05 (11시) — 크레딧에 빠진 서드파티 셋
+
+- 메모리 2.3GB — 에디터 없이.
+- 게임 끝 크레딧(`UI_StoryCreditsPopup`)과 게임 폴더의 `THIRD_PARTY_NOTICES.txt` 를 실제 에셋과 맞대 봤다. 게임 콘텐츠가 참조하는데 크레딧에 없던 것: **LightRays 2D**·**Essential 2D Shaders**(에셋 스토어, 씬이 쓴다)·**UniGLTF**(MIT, 벽 그림 20개가 쓴다). 고지 파일에는 이미 있었다(법적 문제 아님, 크레딧만 모자랐다).
+- 문구 639(에셋 줄)·640(오픈소스 줄) 더함, `credits.py` 자체 검사가 고지 파일에 셋이 있는지도 본다. `Pine Forest_LowPoly` 는 참조 0 이라 안 넣었다.
+- 검증: credits.py 자체 검사, --text·story_gen, cscheck(본편·DEMO) 0, rules_check 0, validate_content 경고 0, glyph 0. **크레딧 화면은 메모리 부족으로 아직 안 찍었다** — 두 줄 모두 짧은 라틴 글자(13·35자)라 기존 가장 긴 줄(63자)보다 짧다.
+
 ## 2026-12-05 (10시) — 설정 글과 안내서 대조
 
 - 메모리 2.4GB(svchost 7GB·에디터 5GB) — 에디터 없이.
