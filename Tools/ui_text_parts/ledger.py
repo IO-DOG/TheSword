@@ -1,6 +1,7 @@
 """The Sword's Ledger: band tally and altar, fullness gauge, run card (ids 470-529).
 
-C# constants: UI_TallyPopup (471-479, 485-489, 493-495), UI_DemoEndPopup (474), UI_LedgerPopup (481), UI_GameScene (490-492), UI_EndingScene (500-504).
+C# constants: UI_TallyPopup (471-472, 476-479, 485-489, 493-495 - 471/472 shown only in UI_LedgerPopup since 12-04), UI_DemoEndPopup (474),
+UI_LedgerPopup (481, 500-508), UI_MenuPopup (500), UI_GameScene (490-492), UI_EndingScene (484, 500-505, 507).
 Same rules as battle.py: no newlines, commas or '^'; Korean and English stay inside the glyphs of
 both pixel fonts (DNFBitBitv2 SDF, Silver SDF) - no middle dot, em dash, minus sign or multiplication sign.
 """
@@ -13,7 +14,7 @@ TEXT = {
     # (this band's StarGood / StarGreat of par - per band, from Tools/fun_sim.py [7])
     472: ("★ 통과  ★★ 치름 {0} 이하  ★★★ 치름 {1} 이하", "★ cleared  ★★ paid {0} or less  ★★★ paid {1} or less",
           "★ 突破  ★★ 支払い{0}以下  ★★★ 支払い{1}以下", "★ 通过  ★★ 付出不超过{0}  ★★★ 付出不超过{1}"),
-    # altar at the stairs
+    # altar heading - only the demo's end card since 12-04 (the band tally says 495 instead)
     474: ("제단", "Altar", "祭壇", "祭坛"),
     # {0} = HP paid
     476: ("체력 -{0}", "HP -{0}", "体力 -{0}", "生命 -{0}"),
@@ -50,7 +51,7 @@ TEXT = {
     # badge next to the floor name / on the run card. Same words as mode.py 533 (the New Game picker).
     492: ("탑의 법", "Tower's Law", "塔の掟", "塔之法则"),
 
-    # UI_EndingScene run card
+    # run card (UI_EndingScene) and the menu's ledger (UI_LedgerPopup, UI_MenuPopup row)
     500: ("마검의 장부", "The Sword's Ledger", "魔剣の帳簿", "魔剑的账簿"),
     # {0} HP offered at altars (inside Paid) / {1} healing spilled over max HP (not in the score)
     # "치름" 은 점수와 같은 셈이라 제단 몫이 들어 있다 — 따로 낸 값처럼 읽히지 않게 그 안의 몫이라고 적는다.
