@@ -144,8 +144,8 @@ TEXT = {
     # 킹 슬라임이 떨구는 기념품이다. 예전 문구는 "전투 시간을 앞당긴다" 였는데 전투 배속은 이제
     # 설정(B1)에서 고른다 — 목걸이가 약속할 것이 없다. 40·60·80층 보스의 배속 목걸이(4015~4017)는
     # 더 이상 아무도 떨구지 않는다(generate_content.BOSS_REWARD).
-    # 배속이 "없다" 고도 쓰지 않는다. B1 이 없는 판에서는 이 목걸이가 여전히 2배속이고, B1 도 배속을
-    # max(설정, 목걸이) 로 읽어 1배 설정이면 2배로 끌어올린다 — 어느 쪽이든 거짓이 되지 않게 둔다.
+    # 목걸이는 이제 배속을 주지 않는다(EquipUtility — 능력 6~9 효과를 뺐다, UI_BattlePopup.Speed 는 설정만 본다).
+    # 그래서 설명은 기념품이라고만 한다 — 효과를 약속하지 않는다.
     4014: ("킹 슬라임이 품고 있던 모래시계 목걸이.\\n처음 쓰러뜨린 왕의 증표.",
            "A sandglass necklace King Slime was carrying.\\nA keepsake from the first king you felled.",
            "キングスライムが抱えていた砂時計の首飾り。\\n最初に倒した王の証。",
@@ -237,7 +237,7 @@ TEXT = {
            "巨大な鉄の壁のように頑丈な盾。\\nあらゆる攻撃を防ぎ、持ち主の防御力を最大限に高める。",
            "如巨大铁墙般坚固的盾牌。\\n能挡下任何攻击，将持有者的防御力提升到极致。"),
     4053: ("숲의 정령들의 기운을 머금은 방패.\\n자연의 힘으로 상처를 치유하고 보호하는 효과가 있다.",
-           "A shield imbued with the energy of forest spirits.\\nIt has the effect of healing and protecting wounds with the power of nature.",
+           "A shield imbued with the energy of forest spirits.\\nWith the power of nature^ it heals wounds and guards its bearer.",
            "森の精霊たちの気を宿した盾。\\n自然の力で傷を癒やし、身を守る効果がある。",
            "蕴含森林精灵气息的盾牌。\\n能借自然之力治愈伤口、守护持有者。"),
     4054: ("드워프가 신비한 광석^ 미스릴로 만든 방패.\\n매우 가벼우면서도 뛰어난 방어력을 자랑한다.",
@@ -253,7 +253,7 @@ TEXT = {
            "古代のガーディアンが使っていた盾。\\n持ち主に絶対の守護を約束する。",
            "古代守护者使用过的盾牌。\\n向主人许下绝对守护的誓约。"),
     4057: ("바다의 신 트리톤이 사용하던 방패.\\n물과 바다의 힘을 가지고 있으며^ 신의 가호로 보호한다.",
-           "A shield used by Triton^ the god of the sea.\\nIt has the power of water and the sea^ and protects with the protection of the god.",
+           "A shield used by Triton^ the god of the sea.\\nIt holds the power of water and the sea^ and guards you with the god's blessing.",
            "海の神トリトンが使っていた盾。\\n水と海の力を宿し、神の加護で守ってくれる。",
            "海神特里同使用过的盾牌。\\n蕴含水与海之力，以神的庇护守护持有者。"),
     4058: ("어둠을 재료로 만들었다는 믿기 힘든 방패.\\n소유자는 그림자 속에서 은밀하게 움직일 수 있다고 전해진다.",

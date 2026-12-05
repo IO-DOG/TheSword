@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-06 (7시) — 남은 문구 파일 둘 교정, 목걸이 배속 옛 설명 정리
+
+- **ui.py**(메뉴·확인 창·가방 범례): 네 언어를 보고 가방 키 범례(3 칸 바꾸기·1 다음 장비·두 번 클릭 끼우기)를 `UI_InvenPopup` 의 키 처리와 대조했다 — 맞다. 고칠 것 없음.
+- **hand_text.py**(손으로 쓴 메뉴·능력치·소모품·장비·도입부 몬스터):
+  - 킹 슬라임 목걸이(4014) 위 주석이 "목걸이가 여전히 2배속, 배속은 max(설정, 목걸이)" 라고 했다. 실제로는 목걸이 효과를 이미 뺐다(`EquipUtility` 능력 6~9, `UI_BattlePopup.Speed` 는 설정만). 주석을 사실대로.
+  - 같은 옛 설명이 `GameManager` 의 불러오기 주석("사람의 배속은 설정과 목걸이")에도 있어 "설정뿐" 으로.
+  - 영어 설명 둘의 뜻을 바로잡았다: 에메랄드 실드(4053) "healing and protecting wounds"(상처를 보호한다) → 상처를 치유하고 지닌 이를 지킨다, 트리톤 실드(4057) "protects with the protection of the god" → 신의 가호로 지킨다. `--text` → `story_gen` 으로 구움(ScriptData 두 행만 바뀜).
+- 검증: rules_check 0 · glyph_check 0 · cscheck 0 · validate_content 통과(경고 0).
+- 메모리 1.1GB 라 에디터는 안 썼다 — 이번 회차 화면 없음. 문구 파일 교정은 이것으로 ui_text_parts 전부를 한 번씩 봤다.
+
+---
+
 ## 2026-12-06 (6시) — 크레디트·고지 대조와 feel 문구 교정(고칠 것 없음)
 
 - **크레디트(630~640) ↔ 실제 서드파티 폴더 ↔ `Steam/THIRD_PARTY_NOTICES.txt`**: `Assets/` 의 서드파티 폴더(Retro Arsenal·Febucci·Text Animator Extras·Demigiant·polygonTrees·SimpleNaturePack·LightRays2D·Project GAMEDEV/Essential 2D Shaders·UIEffect·ParticleEffectForUGUI·UniGLTF)와 패키지(Steamworks.NET·Newtonsoft.Json)가 크레디트와 고지 둘 다에 있다.

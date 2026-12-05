@@ -1060,7 +1060,7 @@ public class GameManager
         DefenceCoolTime = snapshot.DefenceCoolTime;
         KeyInventory.InitKeyInventory();
         ResetTransientState();
-        // 봇이 올려 둔 배속(GameSpeed 는 이제 봇 몫뿐이다 — 사람의 배속은 설정과 목걸이, UI_BattlePopup.Speed)을 걷고,
+        // 봇이 올려 둔 배속(GameSpeed 는 이제 봇 몫뿐이다 — 사람의 배속은 설정뿐, UI_BattlePopup.Speed)을 걷고,
         // 이동 속도를 불러온 판의 부츠로 다시 잰다.
         GameSpeed = 1;
         EquipUtility.Apply();
