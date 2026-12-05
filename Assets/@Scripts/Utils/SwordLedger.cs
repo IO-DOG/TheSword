@@ -27,7 +27,7 @@ public class LedgerState
     public int BandPar;
     public List<int> BandStars = new List<int>();   // 띠마다 별 (1~3, 기준이 없던 띠는 0), 띠 순서대로
     public List<int> BandScores = new List<int>();  // 띠마다 점수(1000·치름/기준, 기준이 없던 띠는 0) — 장부 창이 보인다(11-28). 이 칸이 없던 옛 체크포인트면 비어 있다
-    public int BandForetold;    // 이 띠의 예언 합 (결산 창의 "예언")
+    public int BandForetold;    // 이 띠의 예언 합 (장부 창의 "예언" — 12-04 부터 결산 대사에는 안 나온다)
     public int FloorStage;      // Floor* 가 어느 층(stageId) 몫인가. 새 층에 처음 들어설 때 이 층을 한 번 닫는다
     // 판의 이름 — 새 게임(CurPlayerData.Clear)이 짓는다. 점수는 판마다 한 번 낸다. 장부 없이 저장된 옛 체크포인트는 비어 있다:
     // 그 장부는 불러온 층부터만 적혀 판 점수가 아니라 내지 않는다(FinishRun). 예전에는 여기서 지어 불러올 때마다 새 이름이라

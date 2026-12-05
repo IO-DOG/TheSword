@@ -88,7 +88,7 @@
     닫힌다(`StoryDirector.CoEnding` 이 `SwordLedger.CoCloseBand` 와 `FinishRun` 을 부른다 — `leaderboards.md`). 빨리 보려면 챕터 0~3 으로 시험한다.
   - `ACH_TOWER`·`ACH_TOWER_DAWN`: 새 게임에서 탑의 법을 골라 100층 보스까지(탑의 법) · 결말까지(새벽, 레벨이 `DawnLevel` 이상일 때).
     Steam 을 끈 채 해낸 뒤 Steam 을 켜고 게임을 켜면 타이틀이 설 때 풀린다(`Records.Feats`·`ModeCleared`).
-  - `ACH_DAWN_PAR`: 새벽 결말을 판 전체 치름 ≤ 기준의 절반(판 점수 500 이하)으로 — 결산 창의 합계나 엔딩 씬의 판 카드로 확인한다. 조건은 결말 순간의
+  - `ACH_DAWN_PAR`: 새벽 결말을 판 전체 치름 ≤ 기준의 절반(판 점수 500 이하)으로 — 메뉴의 장부 창(판 도중)이나 엔딩 씬의 판 카드로 확인한다(12-04 부터 띠 결산은 마검의 대사라 합계를 안 보인다). 조건은 결말 순간의
     장부다 — 100층 보스의 값은 결말 전에 장부에 든다(BattleEnded 가 CoEnding 의 첫 대기보다 먼저다).
 - 체험판(DEMO 빌드)에서는 아무것도 풀리지 않는다. 체험판에서 쌓인 것(잡은 보스·해낸 순간 — `Records`)은 같은 PC 의 본편이 Steam 에 붙어 처음 씬이 설 때 풀린다.
 - 결말 셋: 100층 입구 체크포인트에서 이어하기 → 보스 → 선택. hold 와 dawn 은 레벨로 갈리므로(`StoryDirector.DawnLevel`)
