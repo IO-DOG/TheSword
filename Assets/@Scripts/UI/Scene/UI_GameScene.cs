@@ -510,7 +510,7 @@ public class UI_GameScene : UI_Scene
         if (Pointed(_mask, out Collider pointed, out Vector3 at))
         {
             // 마우스는 커서가 돋보기일 때만(CursorManager 가 같은 광선으로 정한다). 패드는 바라보는 칸이면 된다.
-            bool aimed = GameKeys.UsingPad || Managers.Cursor._cursor == CursorType.Search;
+            bool aimed = GameKeys.UsingPad || (Managers.Cursor != null && Managers.Cursor._cursor == CursorType.Search);   // 에디터에서 타이틀 없이 GameScene 을 열면 커서가 없다
             if (pointed.gameObject.layer == (int)Define.Layer.Monster && aimed)
             {
                 // 콜라이더가 붙은 오브젝트에 컴포넌트가 없을 수 있다(생성된 층의

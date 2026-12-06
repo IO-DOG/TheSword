@@ -124,6 +124,8 @@ public class CursorManager : MonoBehaviour
             _cursor = CursorType.Normal;
         }
 
+        if (Camera.main == null)     // 씬이 바뀌는 사이 — 매 프레임 NRE 를 찍지 않는다
+            return;
         UpdateMousePosition();
         UpdateMouseCursor();
     }
