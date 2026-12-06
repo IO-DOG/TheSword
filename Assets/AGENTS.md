@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-15 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-15 | Updated: 2026-12-06 -->
 
 # Assets
 
@@ -15,10 +15,11 @@ Unity 에셋 루트. **`@` 접두사 폴더(`@Scripts`, `@Resources`, `@Scenes`,
 | `@Scenes/` | 게임 씬. TitleScene/IntroScene/GameScene/EndingScene이 실제 사용, `legacy_`·`*Test*`·`DecoJSJ`는 작업용 |
 | `@Textures/` | 자체 텍스처 |
 | `AddressableAssetsData/` | Addressables 그룹/설정 (에디터에서 관리) |
-| `StreamingAssets/Data/` | 던전 맵 CSV 그리드(`Excel/Dungeon_*.csv`)와 변환 산출물 `JsonData/MapData.json` |
-| `Resources/` | (레거시) Unity Resources 폴더 — 신규 에셋은 넣지 말 것 |
+| `StreamingAssets/Data/` | 던전 맵 CSV 그리드(`Excel/Dungeon_*.csv` — 런타임 `MapData.json` 은 `@Resources/Data/JsonData/`)와 빌드마다 남기는 지도 보관본 `MapDataArchive/`(커밋하고 지우지 않는다 — 옛 세이브 옮기기) |
+| `Resources/` | (레거시) Unity Resources 폴더 — 안의 것은 참조가 없어도 전부 빌드에 실린다. 신규 에셋은 넣지 말 것 |
+| `_Legacy/` | 안 쓰는 옛 에셋을 옮겨 둔 곳(빌드 밖) — 참조 금지 |
 | `_Recovery/` | 에디터 크래시 복구 씬 사본 — 작업물 아님, 참조 금지 |
-| 그 외 (`BroAudio/`, `Plugins/`, `Retro Arsenal/`, `AssetPacks/`, `UniGLTF/` 등) | 서드파티 — 수정 금지 |
+| 그 외 (`Plugins/`, `Retro Arsenal/`, `AssetPacks/`, `UniGLTF/` 등) | 서드파티 — 수정 금지 (BroAudio·DOTween Pro 는 11월에 뺐다) |
 
 ## For AI Agents
 

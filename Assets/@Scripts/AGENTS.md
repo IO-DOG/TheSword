@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-15 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-15 | Updated: 2026-12-06 -->
 
 # @Scripts
 
@@ -43,8 +43,8 @@
   여럿인 것에 넓은 탐색을 쓰면 형제를 집는다 — 슬라임을 밀었는데 옆 칸 늑대와 전투가 열렸다.
 
 ### Testing Requirements
-- 유닛 테스트 없음. `Editor/`의 헤드리스 도구(`ContentValidator` → `MapBuilderSmokeTest` →
-  `ProgressionTest`)와 Unity 에디터 Play 모드로 확인
+- 유닛 테스트 없음. 에디터 없이 `python Tools/cscheck.py`(컴파일, 체험판은 `--define=DEMO --tag demo`)와
+  `python Tools/rules_check.py`(위반 0), 에디터에서는 `FastChecks`·Play 모드의 봇(`AutoPlayer`)으로 확인
 
 ### Common Patterns
 - 새 데이터 테이블: `Data.Contents.cs`에 Data 클래스 + Loader 정의 → `DataManager`에 Dictionary·로드 라인 추가

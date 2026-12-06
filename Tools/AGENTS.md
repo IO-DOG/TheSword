@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-20 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-20 | Updated: 2026-12-06 -->
 
 # Tools
 
@@ -14,21 +14,29 @@ python generate_content.py            # dry-run: 밸런스 + 도달 가능성만
 python generate_content.py --write    # 실제 데이터/레이아웃 출력
 python validate_content.py            # 산출물 검증
 python rules_check.py                 # CLAUDE.md 규칙 가운데 코드에서 셀 수 있는 것 (위반 0)
-python route_check.py                 # 정답 경로 유일성 + 허용 실수 횟수
-python tune_difficulty.py --strict    # 난이도 손잡이 자동 조정
+python glyph_check.py                 # 대본 글자가 Deck 픽셀 글꼴에 다 있는가 (0)
+python story/check_story.py           # 대본 검사 (en|jp|cn 도) → python story_gen.py
+python generate_content.py --text     # UI 문구만 고쳤을 때 (몇 초)
 ```
 
 ## Key Files
 | File | Description |
 |------|-------------|
 | `thesword_balance.py` | 전투 시뮬레이터 + 레벨 곡선. `UI_BaseCard`/`UI_MonsterCard`/`CreatureClass` 이식. `_self_check()`가 특성 8종 동작을 확인 |
-| `generate_content.py` | 층별 몬스터 스탯 역산 → 100층 완주 시뮬레이션 → CSV/JSON 출력. `CHAPTER_TRAITS`·`HANDMADE_FLOORS`가 여기 있다 |
-| `layout_gen.py` | 층 레이아웃(매직 타워식). 방0-[초록문]-방1-[노랑문]-방2-[빨강문]-방3(계단/보스) |
+| `generate_content.py` | 층별 몬스터 스탯 역산 → 100층 완주 시뮬레이션 → CSV/JSON 출력. `BAND_TRAITS`·`HANDMADE_FLOORS`가 여기 있다 |
+| `layout_gen.py` | 레이아웃 규약·검사·자기검사(문 자리·금고 안전·포탈 봉쇄·층 닮음). 모양은 지도 v2 의 `layout_v2.py`·`layout_v2_shapes.py`(챕터마다 다른 건축) |
+| `gimmicks.py` | 챕터 기믹 — 수로 물살·용광로 화로·심층 얼음·왕좌 균열 |
+| `fun_sim.py` | 사람처럼 노는 500판 — 완주·별 분포·판단의 무게·띠별 별 문턱 |
+| `story_gen.py` · `story/` | 대본(`story/story_*.json`, 바이블·형식·용어집) → ScriptData·`GeneratedStory.cs` |
+| `ui_text.py` · `ui_text_parts/` | UI 문구 네 언어 → ScriptData·`GeneratedUiText.cs` (`bestiary.py` 는 생성 몬스터 이름) |
+| `cscheck.py` · `glyph_check.py` | 에디터 없이 C# 컴파일 · Deck 글꼴에 없는 글자 |
+| `gamekeys_check/` | `GameKeys` 장치 판정 확인(`dotnet run --project Tools/gamekeys_check`) |
+| `playlog_report.py` · `story_cut.py` · `playtest_zip.py` | 테스터 플레이 기록 표 · 녹화에서 이야기만 자르기 · 체험판 플레이테스트 zip |
 | `mapdata_gen.py` | `Dungeon_*.csv` 100장 → 런타임 `MapData.json`. 파싱 순서가 `DataManager.ResetActiveDic()`과 같아야 한다 |
-| `route_check.py` | 정답 경로가 하나뿐인지, 물약 실수를 몇 번까지 봐주는지 측정 |
+| `route_check.py` | [옛 길 — 참고용] 덤을 안 챙기는 옛 정답 경로. 지금 보장은 `generate_content` [3/7]·[7/7] |
 | `tune_difficulty.py` | 층당 몹 손실(`MOB_HP_LOSS`) 하나만 움직여 난이도를 맞춘다 |
 | `validate_content.py` | 계단 쌍·문/열쇠 수·ID 유효성·프리팹 존재 검사 (`Editor/ContentValidator.cs`의 파이썬 판) |
-| `rules_check.py` | 키는 `GameKeys` 로·런타임의 `UnityEditor` 가드·리소스 키가 PreLoad 에 있는가·데이터 키로 만든 것의 null 확인·정적 값 비우기·손수 만든 층 목록 다섯 곳 |
+| `rules_check.py` | 키는 `GameKeys` 로·런타임의 `UnityEditor` 가드·리소스 키가 PreLoad 에 있는가·데이터 키로 만든 것의 null 확인·정적 값 비우기·손수 만든 층 목록 다섯 곳·CLAUDE.md 숫자와 "나쁜 선택" 표 |
 
 ## 산출물 (덮어쓰는 파일)
 | 경로 | 내용 |

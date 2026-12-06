@@ -5,6 +5,18 @@
 
 ---
 
+## 2026-12-06 (12시) — 8월 판 AGENTS.md 다섯 장을 지금에 맞춤
+
+에이전트가 폴더마다 읽는 AGENTS.md 가 8월 20일 판이라 옛 사실이 남아 있었다. 코드·매니페스트와 대조해 고쳤다(문서만).
+
+- 루트: Unity 6000.0.34f1 → 6000.3.10f1, "CLI 빌드 스크립트는 없다" → `GameBuild.Prepare`→`Windows`, `Steam/`·`Build/` 폴더 줄, 검사 순서(빌드 관문은 `validate_content.py` — `ContentValidator` 는 배치 모드에서 에디터를 끝낸다, `cscheck`·`rules_check`·`glyph_check`), 패키지 판(Addressables 2.9.0·URP 17.3.0·Cinemachine 2.10.5·Steamworks.NET·Recorder 5.1.5).
+- Assets: BroAudio 는 11월에 뺐다, `MapData.json` 자리(@Resources/Data/JsonData), `MapDataArchive/`·`_Legacy/` 줄.
+- @Scripts·Editor: 테스트를 cscheck·rules_check·FastChecks·봇으로, 빠졌던 도구 여섯(GameBuild·FastChecks·MapDecoSetup·MeshyArtImport·BossArtImport·StoreCapture).
+- Tools: 옛 `CHAPTER_TRAITS` → `BAND_TRAITS`, `layout_gen` 은 규약·검사(모양은 layout_v2), `route_check` 는 옛 길 참고용, 빠졌던 파일 열넷(gimmicks·fun_sim·story_gen·ui_text·glyph_check 등).
+- rules_check 0. 메모리 1.4GB 라 에디터 안 씀 — 화면 없음.
+
+---
+
 ## 2026-12-06 (11시) — 파이썬 자체 검사 한 바퀴·CLAUDE.md 시간 값 대조(고칠 것 없음)
 
 - validate_content 통과(100층·몬스터 521종·완주 Lv112, 탑의 법 최저 HP 27/31/24/28/26%, 경고 0), layout_gen 생성 층 96개·문 347개 위반 0(닮음 평균 0.286·최대 0.544), thesword_balance 자기검사 돎, rules_check 0, glyph_check 0.
