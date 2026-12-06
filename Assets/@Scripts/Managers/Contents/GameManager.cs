@@ -1161,7 +1161,14 @@ public class GameManager
     {
         // 이 빌드가 읽지 못하는 저장은 지우지 않고 비켜 둔다(SaveStore.Delete) — 타이틀이 "원본은 보존됩니다" 라고 했다.
         string dir = SaveStore.DirectoryPath;
-        bool unreadable = SaveStore.Exists(dir) && SaveStore.TryRead(dir, out _, out _, ValidateCheckpoint) == false;
+        // 본 파일·.bak 을 따로 잰다 — TryRead 는 .bak 이 읽히면 참이라, 본 파일만 거절돼도 그것을 지웠다.
+        bool unreadable = false;
+        foreach (string suffix in new[] { "", ".bak" })
+        {
+            string path = Path.Combine(dir, SaveStore.FileName + suffix);
+            if (File.Exists(path) && SaveStore.TryReadFile(path, out _, out _, ValidateCheckpoint) == false)
+                unreadable = true;
+        }
         SaveStore.Delete(dir, keepAside: unreadable);
         File.Delete(Path.Combine(SaveStore.DirectoryPath, "SaveData.json"));
         StoryDirector.ClearSeen();      // 새 판은 이야기도 처음부터 (StorySeen.json)

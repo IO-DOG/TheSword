@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-06 (21시) — 대화창·데이터 관리자 통독, 새 게임이 거절된 본 세이브를 지우던 길
+
+- 대화창(`UI_ConversationPopup`)·`DataManager` 를 읽기만 하는 리뷰에 맡겼다. 결함 0 — 잠금 짝(정상 두 길·`OnDestroy`), 끝 알림 한 번, 코루틴 없음, 선택지 범위, 보스 초상 null, ESC 삼킴, `UseMonsterTable` 이 새 게임·이어하기·죽음·체크포인트 모두에서 층 짓기 전에 불림을 확인.
+- 고침: 새 게임(`DeleteGameData`)은 "이 빌드가 못 읽는 저장" 을 `Unreadable/` 로 비켜 두는데, 그 판정이 `SaveStore.TryRead` 라 `.bak` 이 읽히면 참이었다 — 본 파일만 거절된 경우 그 본 파일을 지웠다. 본 파일·`.bak` 을 따로 재어 하나라도 거절되면 비켜 둔다. 드문 길(한쪽 해시의 지도 보관본만 있을 때)이라 재현은 못 했다.
+- cscheck 0, rules_check 0. 메모리 2.0GB 라 에디터 안 씀.
+
+---
+
 ## 2026-12-06 (20시) — 몬스터 전투 카드·특성 통독 리뷰, 죽는 연출의 이펙트 null 확인 하나
 
 - 아직 통독하지 않은 `UI_MonsterCard`(몬스터 전투 카드·죽는 연출)·`CreatureClass`(특성 여덟)를 리뷰에 맡겼다(읽기만, `BattleStepper`·`BattleForecast`·`thesword_balance.py` 와 대조).
