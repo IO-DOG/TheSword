@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-06 (17시) — 플레이 기록 길 점검(고칠 것 없음)
+
+- `PlayLog.cs` 가 쓰는 칸과 `Tools/playlog_report.py` 가 읽는 칸을 대조하고, 같은 꼴의 합성 기록 두 줄(5층 죽음 한 번, 41층 밸브 연 판)로 보고서를 돌렸다 — 층별 표·멈춤이 긴 층·죽음이 많은 층이 바로 나온다.
+- 플레이테스트 안내의 파일 자리(`LocalLow\CozyByte\TheSword\PlayLog.jsonl`)가 코드(`SaveStore.DirectoryPath` = persistentDataPath)와 같고, 12-04 변경(전투 Tab 건너뛰기·8배속 뺌)은 12-05 에 이미 반영돼 있다.
+- rules_check 0. 메모리 2.2GB 라 에디터 안 씀, 화면 변경 없음.
+
+---
+
 ## 2026-12-06 (16시) — README·AI 공개·기믹 층 목록 대조(고칠 것 없음)
 
 - 루트 README 를 지금과 대조했다: Unity 판·폴더 표·검사 명령 맞음. AI 공개 요약을 실제 그림 출처와 견줬다 — 빌드된 챕터 벽 20종이 쓰는 그림은 전부 `Art/Tripo`(Meshy 폴더는 안내문뿐), 소품은 코드로 그린 `ChapterKit`(11-05 결정대로 공개 밖). 스토어 공개 문단과 같다.
