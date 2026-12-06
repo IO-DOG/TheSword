@@ -540,9 +540,12 @@ public class UI_MonsterCard : UI_BaseCard
         Managers.Sound.Play(Define.Sound.Effect, "MonsterDeath_SFX");
         Transform particlePos = Managers.Game.Monster.gameObject.transform;
         GameObject deathSoulPurple = Managers.Resource.Instantiate("DeathSoulPurple");
-        deathSoulPurple.transform.position = particlePos.position;
-        deathSoulPurple.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
-        Destroy(deathSoulPurple, 3);
+        if (deathSoulPurple != null)    // 이펙트가 없어도 아래(콜라이더 걷기·몬스터 지우기)는 돌아야 한다 — 죽으면 시체가 길을 막는다
+        {
+            deathSoulPurple.transform.position = particlePos.position;
+            deathSoulPurple.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
+            Destroy(deathSoulPurple, 3);
+        }
         // 콜라이더는 루트가 아니라 자식에 붙어 있다 (MapBuilder.FitColliderToCell 도
         // GetComponentInChildren 으로 찾는다). 루트만 보면 못 찾아 그대로 남는다.
         StripColliders(Managers.Game.Monster.gameObject);

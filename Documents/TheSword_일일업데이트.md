@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-06 (20시) — 몬스터 전투 카드·특성 통독 리뷰, 죽는 연출의 이펙트 null 확인 하나
+
+- 아직 통독하지 않은 `UI_MonsterCard`(몬스터 전투 카드·죽는 연출)·`CreatureClass`(특성 여덟)를 리뷰에 맡겼다(읽기만, `BattleStepper`·`BattleForecast`·`thesword_balance.py` 와 대조).
+- 본 것: 예측과 실제 전투가 갈리는 상태(특성 상태는 특성 안에만, 예측은 `CreatureData` 복제 + 치명 횟수·방어 게이지를 이어받음 — 다른 것은 문서대로 스킬뿐), 포효 `round(0.2·max(1, ATK−DEF))`·방어 중 0, 불사 버림셈이 파이썬과 같음, 같은 놈과 두 번 싸우기·보상 두 번(`_deadHandled`·`MarkDead` 먼저·복사본 콜라이더 걷기), 비침·윤곽 정리 — 결함 0.
+- **고침(동작 그대로)**: 죽는 연출 `CoDead` 가 보라 영혼 이펙트(`DeathSoulPurple`)를 null 확인 없이 썼다. 지금은 어드레서블에 있어 안 터지지만, 빠지면 콜라이더 걷기·몬스터 지우기 전에 코루틴이 죽어 시체가 길을 막는다(CLAUDE.md "이펙트가 없어도 게임은 굴러가야 한다"). null 이면 건너뛴다. cscheck 0.
+- 방패·맞음 재질 코루틴 셋도 null 확인이 없지만 따로 도는 코루틴이라 전투 걸음은 안 끊긴다 — 둔다.
+- rules_check 0. 메모리 2.1GB 라 에디터는 안 썼다(화면 변화 없음).
+
+---
 ## 2026-12-06 (19시) — 가방 창·메뉴 창 통독 리뷰, 고칠 것 없음
 
 - 18시에 이어 아직 통독하지 않은 `UI_InvenPopup`(가방)·`UI_MenuPopup`(메뉴)을 리뷰에 맡겼다(읽기만, `GameManager.SwapEquip`·`RestartFromCheckpoint` 까지).
