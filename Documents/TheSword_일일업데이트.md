@@ -5,6 +5,19 @@
 
 ---
 
+## 2026-12-06 (13시) — AGENTS.md 나머지 여섯 장도 지금에 맞춤
+
+12시에 "옛 사실 없음" 이라 적은 여섯 장(Managers·UI·Controllers·Item·Utils·@Resources)은 낱말 몇 개만 찾아본 것이었다. 적힌 파일·폴더가 실제로 있는지와 지금 구조를 한 줄씩 대조하니 옛 사실이 있었다(문서만 고침).
+
+- Managers: 빠진 매니저 일곱(SaveStore·SaveMigration·Records·GameKeys·SteamManager·SteamHooks·StoryDirector), 세이브는 `Checkpoint.json`, "벽 아트는 챕터 00 세트뿐" → 챕터 벽 `Wall_C{n}`(BGM 만 한 곡).
+- @Resources: 없는 `Textures/` 를 빼고 `Art/` 를 넣음, ScriptData 는 JSON 이 원본.
+- Controllers: 몬스터가 "추적·공격 AI" 로 적혀 있었다 → 칸에 선 몬스터(부딪히면 전투), 플레이어는 칸 걸음·클릭 이동·`FightGate`.
+- UI: PromptText·ForecastOverlay, ESC 는 한 곳에서만, CodeUI.
+- Item·Utils: 크기 룬·수문/밸브 레버, 벽 한 세트라던 줄, 빠진 Utils 파일(GameEvents·FightGate·PathMover·SwordLedger·기믹 넷 등).
+- rules_check 0. 메모리 1.3GB 라 에디터 안 씀 — 화면 없음.
+
+---
+
 ## 2026-12-06 (12시) — 8월 판 AGENTS.md 다섯 장을 지금에 맞춤
 
 에이전트가 폴더마다 읽는 AGENTS.md 가 8월 20일 판이라 옛 사실이 남아 있었다. 코드·매니페스트와 대조해 고쳤다(문서만).

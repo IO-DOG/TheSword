@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-15 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-15 | Updated: 2026-12-06 -->
 
 # @Resources
 
@@ -16,14 +16,15 @@
 | `Animations/` | 애니메이션 클립·컨트롤러 (보스 연출, 포탈, 이모지 등) |
 | `Maps/` | 맵 관련 에셋 |
 | `Sounds/` | BGM/효과음 |
-| `Sprites/`, `Textures/`, `Materials/`, `Shaders/`, `Lights/`, `Paticles/`, `Font/` | 각 유형별 에셋 |
+| `Art/` | 챕터 벽·소품(`Built/` 프리팹, `Meshy/`·`Tripo/`·`ChapterKit/` 원본 — 각 README), 아이콘 |
+| `Sprites/`, `Materials/`, `Shaders/`, `Lights/`, `Paticles/`, `Font/` | 각 유형별 에셋 |
 
 ## For AI Agents
 
 ### Working In This Directory
 - 에셋 추가만으로는 로드되지 않는다 — **Addressables 그룹 등록 + "PreLoad" 라벨** 필수
 - 스프라이트의 Addressables 키는 `이름.sprite` 형식 (`ResourceManager`가 접미사를 자동 보정 시도)
-- 데이터 수정 시 CSV(원본)와 JsonData(런타임 로드 대상) **둘 다** 갱신해야 한다 — 런타임은 JSON만 읽는다
+- 데이터 수정 시 CSV(원본)와 JsonData(런타임 로드 대상) **둘 다** 갱신해야 한다 — 런타임은 JSON만 읽는다. 단 `ScriptData` 는 **JSON 이 원본**이고 CSV 는 생성기가 다시 쓴다
 - **PlayerData/MonsterData/StageInfoData/ScriptData는 `Tools/`의 생성기가 덮어쓴다.**
   손으로 고치면 다음 `generate_content.py --write`에 지워진다 — 생성기 쪽을 고칠 것
 - 몬스터 애니메이션 클립은 손으로 만들지 말고 `Editor/MonsterArtSetup.Build`로 생성한다

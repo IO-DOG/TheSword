@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-15 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-15 | Updated: 2026-12-06 -->
 
 # UI
 
@@ -13,6 +13,8 @@ enum 기반 자동 바인딩(`UI_Base.Bind`)을 쓰는 UI 계층. `UI_Popup`은 
 | `UI_Base.cs` | 추상 베이스: enum 이름→자식 GameObject 바인딩, `BindEvent`, 페이드/팝업 연출 헬퍼 |
 | `UI_EventHandler.cs` | 클릭/드래그/포인터 이벤트를 Action으로 노출하는 EventSystem 핸들러 |
 | `DamageFont.cs` | 데미지 숫자 플로팅 텍스트 |
+| `PromptText.cs` | 키 이름이 든 안내 — 마지막 장치가 패드면 짝 문구로 바꿔 칠한다(`Set(text, id)`) |
+| `Scene/ForecastOverlay.cs` | 맵 위 몬스터 머리 위 전투 예측 숫자(자리 비키기·HUD 피하기) |
 
 ## Subdirectories
 | Directory | Purpose |
@@ -29,6 +31,8 @@ enum 기반 자동 바인딩(`UI_Base.Bind`)을 쓰는 UI 계층. `UI_Popup`은 
 - 새 팝업: `UI_Popup` 파생 클래스 + 동명 프리팹(Addressables "PreLoad" 라벨) → `Managers.UI.ShowPopupUI<T>()`
 - `Init()`은 중복 호출 가드(`_init`)가 있는 lazy 초기화 — `Start()`보다 먼저 접근하면 직접 `Init()` 호출
 - 노출 문자열은 `Managers.GetString(scriptId)` 사용 (하드코딩 금지)
+- **ESC 는 `UI_GameScene`(타이틀은 `UI_TitleScene`) 한 곳에서만 받고** 맨 위 팝업의 `OnEscape()` 를 묻는다 — 팝업마다 따로 받지 않는다
+- 코드로 세우는 창은 `Utils/CodeUI` 로 기존 프리팹의 글꼴·틀을 빌리고 배율은 `CodeUI.PanelScale` 로 준다
 
 - **전투 결말은 `UI_MonsterCard.Dead()` 하나뿐이다.** 일반 몬스터와 보스가 같은
   `MonsterActiveDic`을 쓰는 이유이자, 처치 기록·보상 지급이 지나가는 유일한 지점이다

@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-15 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-15 | Updated: 2026-12-06 -->
 
 # Controllers
 
@@ -10,8 +10,8 @@
 ## Key Files
 | File | Description |
 |------|-------------|
-| `PlayerController.cs` | 플레이어 이동·공격·피격·상호작용 입력 처리 |
-| `MonsterController.cs` | 일반 몬스터 AI(추적/공격/사망). 보스의 베이스 클래스이기도 함 |
+| `PlayerController.cs` | 칸 걸음(벽은 `PathMover` 와 같은 칸 탐침으로 잰다)·클릭 이동·줍기·문·기믹(물살·얼음·균열). 몬스터와 부딪히면 전투를 직접 열지 않고 `FightGate.Request` |
+| `MonsterController.cs` | 칸에 선 몬스터(움직이지 않는다 — 부딪히면 전투창). 그림·색(`MonsterTint`)·바닥 앉히기·`MarkDead`. 보스의 베이스 클래스이기도 함 |
 | `CameraController.cs` | 플레이어 추적 카메라 (`Define.DEFALUT_CAMERA_OFFSET` 기준) |
 | `PortalController.cs` | 맵 간 이동 포탈. `Item/BossDoor`가 이를 상속 |
 | `InteractObjectController.cs` | 범용 상호작용 오브젝트 감지/실행 |

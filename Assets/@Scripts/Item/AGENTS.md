@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-20 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-20 | Updated: 2026-12-06 -->
 
 # Item
 
@@ -12,9 +12,9 @@
 |------|-------------|
 | `Door.cs` | 색 문(초록/노랑/빨강). 대응 열쇠를 쓰면 열린다. 어떤 콜라이더에서든 그 문의 `Door`를 찾아낸다. 문짝 위에 색 표지(`Utils/KeyMark` ●▲◆)를 단다 |
 | `BossDoor.cs` | 보스방 입구. `PortalController` 상속 — 문이 아니라 포탈 계열이다 |
-| `ConsumableItem.cs` | 소비 아이템. 회복 물약과 **룬**(공격/방어/체력 영구 증가, `ConsumableItemData` 9·10·11) |
+| `ConsumableItem.cs` | 소비 아이템. 회복 물약과 **룬**(공격/방어/체력 영구 증가, `ConsumableItemData` 9·10·11 — 12~ 는 금고·둘 중 하나의 크기 룬, `NUM_OF_RUNES`) |
 | `Equip.cs` | 떨군 장비. `EquipItem_{id}` 애니메이션 상태를 재생한다 |
-| `Lever.cs` | 레버. 당기면 기둥(`Pillar`)이 내려가 길이 열린다 |
+| `Lever.cs` | 레버. 당기면 기둥(`Pillar`)이 내려가 길이 열린다. 수로의 수문(물살 멈춤)·용광로의 밸브(화로 끔)도 같은 레버다 |
 | `Pillar.cs` | 오르내리는 기둥. 보스방 통로 차단에 쓰인다 |
 | `PostPointLight.cs` | 기둥/장식용 포인트 라이트 |
 

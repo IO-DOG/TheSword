@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-08-15 | Updated: 2026-08-20 -->
+<!-- Generated: 2026-08-15 | Updated: 2026-12-06 -->
 
 # Managers
 
@@ -11,7 +11,12 @@
 | File | Description |
 |------|-------------|
 | `Managers.cs` | 싱글톤 허브. 모든 매니저의 정적 프로퍼티 + 로컬라이즈 문자열 `GetString(id)` |
-| `Core/DataManager.cs` | JSON 테이블 로드(`ILoader` 패턴), 던전 CSV→MapData 변환(`ResetActiveDic`), persistentDataPath 세이브 |
+| `Core/DataManager.cs` | JSON 테이블 로드(`ILoader` 패턴), 던전 CSV→MapData 변환(`ResetActiveDic`) |
+| `Core/SaveStore.cs` | 세이브 쓰기·읽기 — `Checkpoint.json` 하나(임시 파일 → 바꿔 끼우기, `.bak`), 판을 넘는 `Records.json`·`StorySeen.json` 도 같은 길 |
+| `Core/SaveMigration.cs` | 지도를 고친 패치 뒤의 옛 체크포인트를 보관본 지도로 옮긴다(K1, `SelfTest()`) |
+| `Core/Records.cs` | 판을 넘어 남는 기록(본 결말·평생 통계·띠 최고 점수·업적 근거) |
+| `Core/GameKeys.cs` | 키·패드 입력 — `Input.GetKey*` 를 직접 부르지 않고 이것으로 읽는다(`UsingPad` 장치 판정) |
+| `Core/SteamManager.cs` · `Core/SteamHooks.cs` | Steam 켜기·콜백 · `GameEvents` 를 듣고 업적·통계·순위표. Steam 이 없으면 아무것도 안 한다 |
 | `Core/ResourceManager.cs` | Addressables 로드+캐시. "PreLoad" 라벨 일괄 선로드(`LoadAllAsync`) 후 동기 `Load`/`Instantiate` |
 | `Core/UIManager.cs` | 팝업 스택(`ShowPopupUI`/`ClosePopupUI`)과 씬 UI(`ShowSceneUI`) 관리 |
 | `Core/SceneManagerEx.cs` | `Define.Scene` 기반 씬 전환 |
@@ -24,6 +29,7 @@
 | `Contents/DirectingManager.cs` | 컷신·연출 시퀀스 (내부에 `Events` MonoBehaviour 포함) |
 | `Contents/EventManager.cs` | `EventData` 테이블 기반 게임 이벤트 트리거 |
 | `Contents/CoroutineManager.cs` | 비-MonoBehaviour에서 코루틴 실행 대행 |
+| `Contents/StoryDirector.cs` | `GameEvents`·`FightGate` 를 듣고 이야기 장면·바크·결말을 고른다(대본은 `Tools/story/` 에서 굽는다) |
 | `Contents/MapBuilder.cs` | MapData(CSV 파생)로 던전 한 층을 런타임 조립. 96개 층이 이 경로 (1~4층만 프리팹) |
 
 ## For AI Agents
@@ -35,7 +41,7 @@
 
 ### Common Patterns
 - 테이블 접근: `Managers.Data.XxxDic[id]` — 로드는 타이틀 씬 PreLoad 완료 후 `Data.Init()`에서만
-- 세이브 갱신: 활성화 딕셔너리 수정 후 `Managers.Data.UpdateActiveDic()` 호출
+- 세이브 갱신: 활성화 딕셔너리 수정 후 `Managers.Data.UpdateActiveDic()`(= `Managers.Game.SaveGame()`). 층 입구 체크포인트는 `GameManager.EnterFloor` 가 쓴다
 
 ### 주의
 - **매니저 클래스는 MonoBehaviour를 상속하면 안 된다.** `Managers`가 `new`로 생성하는데
@@ -55,7 +61,7 @@
   `SpawnKingSlime`, `YellowSlimePos` …) 레이아웃을 새로 생성하면 인트로가 통째로 깨진다
 - 우두머리는 그림이 아니라 **덩치**(`MonsterBulk`: 정예 1.2, 보스 2)와 색으로 구분한다.
   `Boss_C0_*` 애니메이션은 킹슬라임/분열 전용 — 생성 층에 내보내지 않는다
-- 챕터 분위기는 타일 틴트 + `DirectionalLight` 색 + BGM. **벽 아트와 BGM은 챕터 00 세트만 실재**한다.
+- 챕터 분위기는 타일 틴트 + `DirectionalLight` 색(`ChapterTheme`) + 챕터 벽(`Art/Built/Wall_C{n}_*`) + BGM. **BGM은 챕터 00 곡 하나뿐**이라 챕터마다 높이·속도를 달리한다(`ChapterTheme.BgmPitch`).
   음악을 추가하면 `StageInfoData`의 BGM 열에 맞춰 어드레서블만 등록하면 `GameManager.PlayChapterBGM`이 집어간다
 
 ## Dependencies
