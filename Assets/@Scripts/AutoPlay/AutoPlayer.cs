@@ -188,6 +188,13 @@ public class AutoPlayer : MonoBehaviour
         if (Instance == this)
             Instance = null;
         GameEvents.IsAutoPlaying = false;
+        StandDown();
+    }
+
+    /// <summary>봇이 걸어 둔 것을 걷는다. 끝(Succeed/Fail)에서도 부른다 — 끝나면 IsAutoPlaying 만 내리던 때는, 에디터에서 봇이 끝난 판을
+    /// 사람이 이어 하면 이동 12배·전투 8배가 남은 채 업적·기록이 켜졌다(12-07 통독 리뷰). 두 번 불려도 된다.</summary>
+    void StandDown()
+    {
         FightGate.Remove(RecordForecast);
         GameEvents.BattleEnded -= CompareForecast;
         GameEvents.HudRefreshed -= ForgetForecasts;
@@ -1942,6 +1949,7 @@ public class AutoPlayer : MonoBehaviour
         Result = message;
         Finished = true;
         GameEvents.IsAutoPlaying = false;
+        StandDown();
         Debug.Log($"[AutoPlayer] 완주: {message}");
         Debug.Log($"[AutoPlayer] {ForecastSummary()}");
     }
@@ -1951,6 +1959,7 @@ public class AutoPlayer : MonoBehaviour
         Result = message;
         Failed = true;
         GameEvents.IsAutoPlaying = false;
+        StandDown();
         Debug.LogError($"[AutoPlayer] 실패: {message}");
         Debug.Log($"[AutoPlayer] {ForecastSummary()}");
     }
